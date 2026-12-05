@@ -1164,7 +1164,7 @@ a.gname:hover {
 
 .toolbar {
   position: sticky;
-  top: 0;
+  top: var(--nav-h, 0px);
   z-index: 5;
   padding: 10px 0 8px;
   margin-bottom: 6px;
@@ -1929,5 +1929,209 @@ tr.found .bico {
 
   table.blocks tr {
     break-inside: avoid;
+  }
+}
+
+/* ===== Mitscrollende Seitennavigation (nav.js) ===== */
+.sitenav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  margin: -8px 0 22px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.02em;
+  transition: border-color 0.2s;
+}
+
+.sitenav:hover {
+  border-color: var(--gold);
+}
+
+/* Erst beim Mitscrollen (angeheftet) bekommt die Leiste einen Hintergrund */
+.sitenav.stuck {
+  background: var(--panel);
+  border-top-color: transparent;
+  border-radius: 0;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .4);
+}
+
+.sitenav-sentinel {
+  height: 1px;
+  margin-top: -1px;
+}
+
+.sitenav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sitenav-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px;
+}
+
+.sitenav li {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+
+.sitenav a,
+.sitenav button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.sitenav a:hover,
+.sitenav button:hover {
+  color: var(--text);
+  background: rgb(255 255 255 / 0.07);
+}
+
+.sitenav a.active {
+  color: var(--gold);
+  font-weight: 600;
+  background: rgb(201 162 39 / 0.14);
+}
+
+.sitenav .sub-toggle {
+  padding: 8px 8px;
+  margin-left: 2px;
+  font-size: 12px;
+}
+
+.sitenav .sub {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  padding: 5px;
+  border-radius: 10px;
+  min-width: 100%;
+  white-space: nowrap;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .55);
+}
+
+.sitenav .has-sub.open > .sub,
+.sitenav .has-sub:hover > .sub,
+.sitenav .has-sub:focus-within > .sub {
+  display: block;
+}
+
+.sitenav .sub li {
+  display: block;
+}
+
+.sitenav .sub a {
+  display: block;
+}
+
+.sitenav .menu-toggle {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .sitenav .menu-toggle {
+    display: block;
+    width: 100%;
+    text-align: left;
+  }
+
+  .sitenav-list {
+    display: none;
+    flex-direction: column;
+    padding-bottom: 8px;
+  }
+
+  .sitenav.open .sitenav-list {
+    display: flex;
+  }
+
+  .sitenav li {
+    flex-wrap: wrap;
+  }
+
+  .sitenav li > a {
+    flex: 1;
+  }
+
+  .sitenav .sub {
+    position: static;
+    flex-basis: 100%;
+    box-shadow: none;
+    border: 0;
+    border-left: 2px solid var(--line);
+    margin-left: 14px;
+  }
+
+  .sitenav .has-sub:hover > .sub {
+    display: none;
+  }
+
+  .sitenav .has-sub.open > .sub {
+    display: block;
+  }
+}
+
+@media print {
+  .sitenav {
+    display: none;
+  }
+}
+
+/* ===== Hintergrundbilder im Seitenkopf ===== */
+body[class*="page-"] .wrap > header {
+  padding-top: 38px;
+  padding-inline: 16px;
+  border-radius: 10px 10px 0 0;
+  background:
+    linear-gradient(to bottom, rgb(21 19 26 / 0.25), rgb(21 19 26 / 0.8)),
+    var(--hdr-img) center / cover no-repeat;
+}
+
+.page-juwelen { --hdr-img: url("img/juwelen.svg"); }
+.page-angeln { --hdr-img: url("img/angeln.svg"); }
+.page-builds { --hdr-img: url("img/builds.svg"); }
+.page-checklisten { --hdr-img: url("img/checklisten.svg"); }
+.page-bausteine { --hdr-img: url("img/bausteine.svg"); }
+.page-terrain { --hdr-img: url("img/terrain.svg"); }
+
+@media print {
+  body[class*="page-"] .wrap > header {
+    background: none;
+    padding-top: 0;
+  }
+}
+
+/* Unsichtbare Brücke, damit das Dropdown beim Hover nicht zuklappt */
+.sitenav .sub::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 0;
+  right: 0;
+  height: 8px;
+}
+
+@media (max-width: 640px) {
+  .sitenav .sub::before {
+    display: none;
   }
 }
