@@ -1,237 +1,1822 @@
-/* ============================================================
-   Enshrouded Fan-Guides — gemeinsame Stylesheet (styles.css)
-   Wird von index.html, juwelen.html und angeln.html geladen.
-   ============================================================ */
+/* ==========================================================================
+   Enshrouded Fan-Guides — gemeinsames Stylesheet
+   Wird von index.html und allen Guide-Seiten geladen. Die Schrift „Lora“
+   wird in den HTML-Dateien per <link> eingebunden (schneller als @import).
 
-@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+   Inhalt
+   1.  Variablen
+   2.  Basis & Reset
+   3.  Seitenlayout & Überschriften
+   4.  Allgemeine Bausteine (Hinweise, Tabellen, Karten, Buttons …)
+   5.  Startseite (index.html)
+   6.  Angeln (angeln.html)
+   7.  Juwelen (juwelen.html)
+   8.  Meta-Builds (builds.html)
+   9.  Baublöcke-Checkliste (bausteine.html)
+   10. Responsive
+   11. Druck / PDF-Export
+   ========================================================================== */
 
-:root{
-  --bg:#15131a; --panel:#1f1b26; --panel2:#262130;
-  --gold:#c9a227; --ember:#e8a13c; --gem:#7f5cff; --gem2:#b49aff;
-  --text:#e8e2d6; --muted:#a89f92; --line:#3a3347;
-  --rar-common:#cfc9bd; --rar-uncommon:#6ecf5e; --rar-rare:#4da3ff;
-  --rar-epic:#c07dff; --rar-legendary:#ffab3d;
-  --meta:#ffd24d;
+
+/* ==========================================================================
+   1. Variablen
+   ========================================================================== */
+
+:root {
+  /* Flächen */
+  --bg: #15131a;
+  --panel: #1f1b26;
+  --panel2: #262130;
+  --line: #3a3347;
+
+  /* Text */
+  --text: #e8e2d6;
+  --muted: #a89f92;
+
+  /* Akzente */
+  --gold: #c9a227;
+  --ember: #e8a13c;
+  --gem: #7f5cff;
+  --gem2: #b49aff;
+  --meta: #ffd24d;
+  --danger: #e07a6a;
+
+  /* Raritäten wie im Spiel */
+  --rar-common: #cfc9bd;
+  --rar-uncommon: #6ecf5e;
+  --rar-rare: #4da3ff;
+  --rar-epic: #c07dff;
+  --rar-legendary: #ffab3d;
+
+  /* Druckfarben (heller Hintergrund) */
+  --print-bg: #fdf9ef;
+  --print-text: #2a2418;
+  --print-muted: #5a5243;
+  --print-accent: #6b4a08;
+  --print-gold: #8a6a00;
+  --print-head: #f3ead2;
+  --print-line: #d8cdb4;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{
-  font-family:"Lora", serif;
-  background:var(--bg); color:var(--text);
-  padding:clamp(14px,4vw,28px) clamp(10px,4vw,22px);
-  line-height:1.55; font-size:16px;
+
+
+/* ==========================================================================
+   2. Basis & Reset
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
-.wrap{max-width:900px;margin:0 auto}
 
-/* Kopfzeile */
-header{text-align:center;border-bottom:2px solid var(--gold);padding-bottom:18px;margin-bottom:26px;position:relative}
-header::after{content:"❦";color:var(--gold);font-size:20px;position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);background:var(--bg);padding:0 10px}
-h1{font-variant:small-caps;letter-spacing:3px;font-size:clamp(24px,7vw,30px);color:var(--ember)}
-.sub{color:var(--muted);font-style:italic;margin-top:6px;font-size:.95em}
-.gem-icon{display:inline-block;width:14px;height:14px;background:linear-gradient(135deg,var(--gem2),var(--gem));transform:rotate(45deg);margin-right:9px;border:1px solid var(--gold);vertical-align:middle}
-h2{font-variant:small-caps;letter-spacing:2px;color:var(--ember);font-size:clamp(17px,5vw,20px);margin:30px 0 12px;border-left:4px solid var(--gold);padding-left:10px}
-h3{color:var(--gem2);font-size:16px;margin:18px 0 8px;letter-spacing:1px}
+* {
+  margin: 0;
+  padding: 0;
+}
 
-/* Kästen & Listen */
-.note{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:8px}
-ul.rules{list-style:none}
-ul.rules li{padding:3px 0 3px 24px;position:relative}
-ul.rules li::before{content:"✦";position:absolute;left:4px;color:var(--gold)}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 
-/* Tabellen */
-.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--gold);border-radius:8px}
-table{width:100%;min-width:560px;border-collapse:collapse;background:var(--panel);font-size:15px}
-th{background:linear-gradient(180deg,#2c2437,#221c2b);font-variant:small-caps;letter-spacing:1px;color:var(--ember);padding:9px 10px;text-align:left;border-bottom:2px solid var(--gold)}
-td{padding:8px 10px;border-bottom:1px solid var(--line)}
-tr:last-child td{border-bottom:none}
-.tier{color:var(--gold);font-weight:bold;text-align:center;width:52px}
-.lvl{color:var(--gold);font-weight:bold;white-space:nowrap}
-.good{color:var(--meta);font-weight:bold}
-.bad{color:#e07a6a}
-.stars{color:var(--meta);white-space:nowrap;font-size:14px}
-.gde{color:var(--muted);font-style:italic}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
 
-/* Karten-Raster */
-.diamond{display:inline-block;width:13px;height:13px;transform:rotate(45deg);border:1px solid rgba(0,0,0,.35);margin-right:8px;flex:0 0 13px;margin-top:5px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:6px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;break-inside:avoid}
-.card h4{font-variant:small-caps;letter-spacing:1px;color:var(--ember);font-size:16px;margin-bottom:4px}
-.card h4 small{color:var(--muted);font-variant:normal;letter-spacing:0;font-size:12.5px}
-.card .kind{display:inline-block;font-size:12px;letter-spacing:1px;text-transform:uppercase;border:1px solid var(--line);border-radius:4px;padding:1px 7px;margin-left:6px;color:var(--muted);vertical-align:middle}
-.card ul{list-style:none;margin-top:6px}
-.card li{display:flex;align-items:flex-start;padding:2px 0;font-size:15px}
-.card .pct{margin-left:auto;color:var(--gold);font-weight:bold;padding-left:10px;white-space:nowrap}
-.f-common{color:var(--rar-common)} .f-uncommon{color:var(--rar-uncommon)}
-.f-rare{color:var(--rar-rare)} .f-epic{color:var(--rar-epic)}
-.diamond.d-common{background:var(--rar-common)} .diamond.d-uncommon{background:var(--rar-uncommon)}
-.diamond.d-rare{background:var(--rar-rare)} .diamond.d-epic{background:var(--rar-epic)}
-.rec{color:var(--muted);font-size:13.5px;margin-top:7px;border-top:1px dotted var(--line);padding-top:6px}
+body {
+  font-family: "Lora", serif;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+  padding: clamp(14px, 4vw, 28px) clamp(10px, 4vw, 22px);
+}
 
-/* Fisch-/Spot-Karten */
-.fish-card{display:flex;gap:10px;align-items:flex-start}
-.fish-card .body{flex:1}
-.fish-card .fname{font-weight:bold}
-.fish-card .fuse{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
-.spot-card{display:flex;gap:10px;align-items:flex-start}
-.spot-card .body{flex:1}
-.spot-card .sname{font-weight:bold;color:var(--ember)}
-.spot-card .sdetail{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+/* Vom Skript ausgeblendete Elemente (Filter, Suche) zuverlässig verstecken */
+[hidden] {
+  display: none !important;
+}
 
-/* Juwelen (juwelen.html) */
-.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:4px 0 16px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:14px}
-.legend span{display:inline-flex;align-items:center;gap:7px}
-.swatch{width:11px;height:11px;transform:rotate(45deg);display:inline-block;border:1px solid rgba(0,0,0,.35)}
-.cols{column-count:2;column-gap:34px}
-.gem{break-inside:avoid;margin:0 0 10px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--rar-common);border-radius:6px;list-style:none;display:flex;gap:11px;align-items:flex-start}
-.gicon{flex:0 0 38px;width:38px;height:38px;margin-top:2px;display:flex;align-items:center;justify-content:center;border-radius:7px;border:1.5px solid currentColor;box-shadow:0 0 9px -2px currentColor, inset 0 0 6px -3px currentColor;overflow:hidden}
-.gicon img{width:82%;height:82%;object-fit:contain;display:block}
-.gicon svg{display:none;width:58%;height:58%;fill:currentColor}
-.gicon.nopic img{display:none}
-.gicon.nopic svg{display:block}
-.g-common    .gicon{color:var(--rar-common);background:rgba(207,201,189,.10)}
-.g-uncommon  .gicon{color:var(--rar-uncommon);background:rgba(110,207,94,.10)}
-.g-rare      .gicon{color:var(--rar-rare);background:rgba(77,163,255,.10)}
-.g-epic      .gicon{color:var(--rar-epic);background:rgba(192,125,255,.10)}
-.g-legendary .gicon{color:var(--rar-legendary);background:rgba(255,171,61,.10)}
-.g-common{border-left-color:var(--rar-common)}
-.g-uncommon{border-left-color:var(--rar-uncommon)}
-.g-rare{border-left-color:var(--rar-rare)}
-.g-epic{border-left-color:var(--rar-epic)}
-.g-legendary{border-left-color:var(--rar-legendary)}
-a.gname{font-weight:bold;text-decoration:none;border-bottom:1px dotted currentColor}
-a.gname:hover{color:var(--ember)!important;border-bottom-color:var(--ember)}
-.g-common a.gname{color:var(--rar-common);border-bottom-color:var(--rar-common)}
-.g-uncommon a.gname{color:var(--rar-uncommon);border-bottom-color:var(--rar-uncommon)}
-.g-rare a.gname{color:var(--rar-rare);border-bottom-color:var(--rar-rare)}
-.g-epic a.gname{color:var(--rar-epic);border-bottom-color:var(--rar-epic)}
-.g-legendary a.gname{color:var(--rar-legendary);border-bottom-color:var(--rar-legendary)}
-.gsrc{display:block;color:var(--muted);font-size:13.5px;margin-top:3px;line-height:1.4}
-.gsrc small{color:var(--gem2)}
-.geff{display:block;font-size:13.5px;margin-top:5px;line-height:1.5;color:var(--text)}
-.geff b{color:var(--gem2);letter-spacing:.5px}
-.star{color:var(--meta);font-size:18px;margin-left:6px;text-shadow:0 0 6px rgba(255,210,77,.45);text-decoration:none}
-.gem.is-meta{background:linear-gradient(90deg,rgba(255,210,77,.06),transparent 65%),var(--panel)}
-.rank-badge{display:inline-block;min-width:26px;text-align:center;padding:1px 7px;margin-right:8px;border-radius:20px;border:1.5px solid var(--meta);color:var(--meta);font-size:13.5px;font-weight:bold;background:rgba(255,210,77,.08);vertical-align:middle}
-.meta-card{break-inside:avoid;margin:0 0 10px;padding:12px 14px;background:linear-gradient(90deg,rgba(255,210,77,.07),transparent 70%),var(--panel);border:1px solid var(--line);border-left:3px solid var(--meta);border-radius:6px;list-style:none}
-.meta-card .mtxt{display:block;color:var(--text);font-size:.95em;margin-top:4px}
+a {
+  color: var(--gem2);
+}
 
-/* Workflow */
-.workflow{list-style:none}
-ol.workflow{counter-reset:step}
-ol.workflow li{position:relative;padding:6px 0 6px 46px;margin-bottom:6px}
-ol.workflow li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:4px;width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);font-weight:bold;background:var(--panel)}
+/* Sichtbarer Fokus für Tastaturbedienung */
+:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 2px;
+}
 
-/* Links & Buttons */
-a{color:var(--gem2)}
-.btn{display:inline-block;padding:11px 26px;border-radius:8px;border:1.5px solid var(--gold);color:var(--gold);text-decoration:none;font-weight:bold;letter-spacing:.5px;background:linear-gradient(180deg,rgba(201,162,39,.16),rgba(201,162,39,.05))}
-.btn:hover{color:var(--ember);border-color:var(--ember)}
-.backhome{display:inline-block;margin-bottom:14px}
-.totop-wrap{text-align:center;margin-top:28px}
-.totop-wrap .btn{padding:9px 22px;font-size:14.5px}
-.map-card{background:var(--panel);border:1px solid var(--gold);border-radius:10px;padding:16px;margin-top:6px;text-align:center}
-.map-card .map-title{font-variant:small-caps;letter-spacing:1px;color:var(--ember);font-size:17px;margin-bottom:6px}
-.map-card .map-desc{color:var(--muted);font-size:14px;margin-bottom:12px}
 
-/* Fußzeile */
-footer{margin-top:34px;border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:12.5px;font-style:italic;text-align:center}
+/* ==========================================================================
+   3. Seitenlayout & Überschriften
+   ========================================================================== */
 
-/* ---------- Startseite (index.html) ---------- */
-.hero{
-  position:relative;min-height:420px;border:1px solid var(--gold);border-radius:14px;
-  overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;padding:40px 20px;margin-bottom:26px;
+.wrap {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+header {
+  position: relative;
+  text-align: center;
+  border-bottom: 2px solid var(--gold);
+  padding-bottom: 18px;
+  margin-bottom: 26px;
+}
+
+/* Ornament mittig auf der Trennlinie */
+header::after {
+  content: "❦";
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 10px;
+  color: var(--gold);
+  font-size: 20px;
+  background: var(--bg);
+}
+
+h1 {
+  font-variant: small-caps;
+  letter-spacing: 3px;
+  font-size: clamp(24px, 7vw, 30px);
+  color: var(--ember);
+}
+
+h2 {
+  font-variant: small-caps;
+  letter-spacing: 2px;
+  font-size: clamp(17px, 5vw, 20px);
+  color: var(--ember);
+  margin: 30px 0 12px;
+  border-left: 4px solid var(--gold);
+  padding-left: 10px;
+}
+
+h3 {
+  color: var(--gem2);
+  font-size: 16px;
+  letter-spacing: 1px;
+  margin: 18px 0 8px;
+}
+
+.sub {
+  color: var(--muted);
+  font-style: italic;
+  font-size: 0.95em;
+  margin-top: 6px;
+}
+
+/* Kleine Raute vor dem Seitentitel */
+.gem-icon {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 9px;
+  vertical-align: middle;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, var(--gem2), var(--gem));
+  border: 1px solid var(--gold);
+}
+
+footer {
+  margin-top: 34px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-style: italic;
+  text-align: center;
+}
+
+
+/* ==========================================================================
+   4. Allgemeine Bausteine
+   ========================================================================== */
+
+/* ---------- Hinweiskästen & Listen ---------- */
+
+.note {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 8px;
+}
+
+ul.rules {
+  list-style: none;
+}
+
+ul.rules li {
+  position: relative;
+  padding: 3px 0 3px 24px;
+}
+
+ul.rules li::before {
+  content: "✦";
+  position: absolute;
+  left: 4px;
+  color: var(--gold);
+}
+
+/* Erklärender Fließtext vor/nach Tabellen und Karten */
+.hint {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.hint-lead {
+  margin: 0 0 10px;
+}
+
+.hint-after {
+  margin-top: 8px;
+}
+
+.hint-small {
+  font-size: 13.5px;
+}
+
+/* Kleiner Zusatz in einer Überschrift */
+.heading-note {
+  font-size: 13px;
+  font-variant: normal;
+  letter-spacing: 0;
+}
+
+.text-meta {
+  color: var(--meta);
+}
+
+/* ---------- Tabellen ---------- */
+
+/* Breite Tabellen auf dem Handy seitlich scrollbar */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+}
+
+table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  background: var(--panel);
+  font-size: 15px;
+}
+
+th {
+  padding: 9px 10px;
+  text-align: left;
+  font-variant: small-caps;
+  letter-spacing: 1px;
+  color: var(--ember);
+  background: linear-gradient(180deg, #2c2437, #221c2b);
+  border-bottom: 2px solid var(--gold);
+}
+
+td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+.tier {
+  width: 52px;
+  text-align: center;
+  color: var(--gold);
+  font-weight: bold;
+}
+
+.lvl {
+  color: var(--gold);
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.good {
+  color: var(--meta);
+  font-weight: bold;
+}
+
+.bad {
+  color: var(--danger);
+}
+
+.stars {
+  color: var(--meta);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* Deutscher bzw. englischer Zusatzname */
+.gde {
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* ---------- Karten-Raster ---------- */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  break-inside: avoid;
+}
+
+.card h4 {
+  font-variant: small-caps;
+  letter-spacing: 1px;
+  color: var(--ember);
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.card h4 small {
+  font-variant: normal;
+  letter-spacing: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.card .kind {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  vertical-align: middle;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.card ul {
+  list-style: none;
+  margin-top: 6px;
+}
+
+.card li {
+  display: flex;
+  align-items: flex-start;
+  padding: 2px 0;
+  font-size: 15px;
+}
+
+.card .pct {
+  margin-left: auto;
+  padding-left: 10px;
+  color: var(--gold);
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.rec {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px dotted var(--line);
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+/* ---------- Raritäten-Rauten & -Farben ---------- */
+
+.diamond {
+  display: inline-block;
+  flex: 0 0 13px;
+  width: 13px;
+  height: 13px;
+  margin-top: 5px;
+  margin-right: 8px;
+  transform: rotate(45deg);
+  border: 1px solid rgb(0 0 0 / 0.35);
+}
+
+/* Hintergrundfarbe für Rauten (.diamond) und Legenden-Felder (.swatch) */
+.d-common {
+  background: var(--rar-common);
+}
+
+.d-uncommon {
+  background: var(--rar-uncommon);
+}
+
+.d-rare {
+  background: var(--rar-rare);
+}
+
+.d-epic {
+  background: var(--rar-epic);
+}
+
+.d-legendary {
+  background: var(--rar-legendary);
+}
+
+/* Textfarbe */
+.f-common {
+  color: var(--rar-common);
+}
+
+.f-uncommon {
+  color: var(--rar-uncommon);
+}
+
+.f-rare {
+  color: var(--rar-rare);
+}
+
+.f-epic {
+  color: var(--rar-epic);
+}
+
+/* ---------- Schritt-für-Schritt-Liste ---------- */
+
+ol.workflow {
+  list-style: none;
+  counter-reset: step;
+}
+
+ol.workflow li {
+  position: relative;
+  padding: 6px 0 6px 46px;
+  margin-bottom: 6px;
+}
+
+ol.workflow li::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  top: 4px;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  line-height: 30px;
+  text-align: center;
+  color: var(--gold);
+  font-weight: bold;
+  background: var(--panel);
+  border: 1.5px solid var(--gold);
+  border-radius: 50%;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-block;
+  padding: 11px 26px;
+  color: var(--gold);
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+  background: linear-gradient(180deg, rgb(201 162 39 / 0.16), rgb(201 162 39 / 0.05));
+  border: 1.5px solid var(--gold);
+  border-radius: 8px;
+}
+
+.btn:hover {
+  color: var(--ember);
+  border-color: var(--ember);
+}
+
+.backhome {
+  display: inline-block;
+  margin-bottom: 14px;
+}
+
+.totop-wrap {
+  text-align: center;
+  margin-top: 28px;
+}
+
+.totop-wrap .btn {
+  padding: 9px 22px;
+  font-size: 14.5px;
+}
+
+/* ---------- Link-Kasten am Seitenende ---------- */
+
+.map-card {
+  margin-top: 6px;
+  padding: 16px;
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+}
+
+.map-card .map-title {
+  margin-bottom: 6px;
+  font-variant: small-caps;
+  letter-spacing: 1px;
+  font-size: 17px;
+  color: var(--ember);
+}
+
+.map-card .map-desc {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+
+/* ==========================================================================
+   5. Startseite (index.html)
+   ========================================================================== */
+
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 420px;
+  padding: 40px 20px;
+  margin-bottom: 26px;
+  overflow: hidden;
+  text-align: center;
+  border: 1px solid var(--gold);
+  border-radius: 14px;
   background:
-    radial-gradient(ellipse 90% 60% at 50% 115%, rgba(232,161,60,.28), transparent 60%),
-    radial-gradient(ellipse 70% 45% at 50% 105%, rgba(127,90,255,.16), transparent 65%),
+    radial-gradient(ellipse 90% 60% at 50% 115%, rgb(232 161 60 / 0.28), transparent 60%),
+    radial-gradient(ellipse 70% 45% at 50% 105%, rgb(127 90 255 / 0.16), transparent 65%),
     linear-gradient(180deg, #1b1724 0%, #221c2e 45%, #15121d 100%);
 }
-.hero .mist{position:absolute;inset:0;pointer-events:none;
+
+/* Glühende Funken */
+.hero .mist {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   background:
-    radial-gradient(circle 3px at 12% 62%, rgba(232,161,60,.75) 0%, transparent 100%),
-    radial-gradient(circle 2px at 24% 74%, rgba(232,161,60,.6) 0%, transparent 100%),
-    radial-gradient(circle 2.5px at 38% 58%, rgba(255,210,77,.55) 0%, transparent 100%),
-    radial-gradient(circle 2px at 52% 82%, rgba(232,161,60,.5) 0%, transparent 100%),
-    radial-gradient(circle 3px at 63% 66%, rgba(255,210,77,.6) 0%, transparent 100%),
-    radial-gradient(circle 2px at 76% 76%, rgba(232,161,60,.55) 0%, transparent 100%),
-    radial-gradient(circle 2.5px at 88% 60%, rgba(255,210,77,.5) 0%, transparent 100%);
+    radial-gradient(circle 3px at 12% 62%, rgb(232 161 60 / 0.75) 0%, transparent 100%),
+    radial-gradient(circle 2px at 24% 74%, rgb(232 161 60 / 0.6) 0%, transparent 100%),
+    radial-gradient(circle 2.5px at 38% 58%, rgb(255 210 77 / 0.55) 0%, transparent 100%),
+    radial-gradient(circle 2px at 52% 82%, rgb(232 161 60 / 0.5) 0%, transparent 100%),
+    radial-gradient(circle 3px at 63% 66%, rgb(255 210 77 / 0.6) 0%, transparent 100%),
+    radial-gradient(circle 2px at 76% 76%, rgb(232 161 60 / 0.55) 0%, transparent 100%),
+    radial-gradient(circle 2.5px at 88% 60%, rgb(255 210 77 / 0.5) 0%, transparent 100%);
 }
-.hero .ridges{position:absolute;left:0;right:0;bottom:0;height:120px;pointer-events:none;
+
+/* Bergsilhouette am unteren Rand */
+.hero .ridges {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 120px;
+  pointer-events: none;
   background:
-    linear-gradient(160deg, transparent 46%, rgba(21,19,26,.92) 47%, rgba(21,19,26,.92) 100%) 0 0/380px 100% no-repeat,
-    linear-gradient(200deg, transparent 42%, rgba(31,27,38,.85) 43%, rgba(31,27,38,.85) 100%) right bottom/420px 100% no-repeat;
-}
-.hero img.hintergrund{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;z-index:0}
-.hero>*:not(.mist):not(.ridges):not(.hintergrund){position:relative;z-index:1}
-.hero .frame-logo{width:64px;height:64px;transform:rotate(45deg);border:2px solid var(--gold);margin:0 0 34px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 24px rgba(232,161,60,.35), inset 0 0 14px rgba(232,161,60,.2)}
-.hero .frame-logo i{transform:rotate(-45deg);font-style:normal;font-size:26px;color:var(--ember)}
-.hero h1.title{
-  font-variant:normal;font-weight:bold;
-  /* Buchstabenabstand skaliert mit dem Viewport mit — bei 320px Breite ≈ 2px, am Desktop ≈ 10px */
-  letter-spacing:clamp(2px,2.4vw,10px);
-  font-size:clamp(30px,8.5vw,64px);
-  background:linear-gradient(180deg,#f4d98a 0%, var(--ember) 55%, #8a5a12 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  text-shadow:0 0 40px rgba(232,161,60,.25);
-}
-.hero .tagline{color:var(--muted);font-style:italic;margin:10px auto 0;font-size:1.02em;line-height:1.65;max-width:40ch}
-.hero .disclaimer{position:absolute;bottom:10px;left:0;right:0;font-size:11px;color:#6f6656;z-index:1}
-
-.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:14px}
-.tile{
-  display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);
-  border-radius:10px;padding:22px 20px;transition:border-color .2s, transform .2s;
-}
-.tile:hover{border-color:var(--gold);transform:translateY(-2px)}
-.tile .tile-emblem{width:44px;height:44px;transform:rotate(45deg);border:1.5px solid var(--gold);border-radius:6px;margin-bottom:16px;display:flex;align-items:center;justify-content:center}
-.tile .tile-emblem i{transform:rotate(-45deg);font-style:normal;font-size:20px}
-.tile.juwelen .tile-emblem{background:linear-gradient(135deg,rgba(127,90,255,.25),transparent);box-shadow:0 0 14px rgba(127,90,255,.3)}
-.tile.angeln .tile-emblem{background:linear-gradient(135deg,rgba(77,163,255,.25),transparent);box-shadow:0 0 14px rgba(77,163,255,.3)}
-.tile h2{margin:0 0 6px;border:none;padding:0}
-.tile p{color:var(--muted);font-size:14.5px}
-.tile .open{display:inline-block;margin-top:12px;color:var(--gold);font-weight:bold;letter-spacing:.5px;font-size:14px}
-.tile.builds .tile-emblem{background:linear-gradient(135deg,rgba(232,161,60,.25),transparent);box-shadow:0 0 14px rgba(232,161,60,.3)}
-
-/* ---------- Responsive ---------- */
-@media (max-width:760px){
-  .cards,.home-grid{grid-template-columns:1fr}
-  .cols{column-count:1}
-  body{font-size:15px}
-  [id]{scroll-margin-top:10px}
-  .hero{min-height:340px;padding:30px 14px}
-  .hero .frame-logo{width:52px;height:52px;margin-bottom:24px}
-  .hero .frame-logo i{font-size:22px}
-}
-@media (max-width:480px){
-  .table-scroll{margin:0 -6px}
-  th,td{padding:7px 8px}
-  table{min-width:520px;font-size:14px}
-  .gem-icon{width:12px;height:12px;margin-right:7px}
-  .hero h1.title{letter-spacing:1.5px}
+    linear-gradient(160deg, transparent 46%, rgb(21 19 26 / 0.92) 47%, rgb(21 19 26 / 0.92) 100%) 0 0 / 380px 100% no-repeat,
+    linear-gradient(200deg, transparent 42%, rgb(31 27 38 / 0.85) 43%, rgb(31 27 38 / 0.85) 100%) right bottom / 420px 100% no-repeat;
 }
 
-/* ---------- Druck / PDF-Export ---------- */
-@media print{
-  body{background:#fdf9ef;color:#2a2418;padding:6mm}
-  header,header::after{background:#fdf9ef}
-  .note,.card,table,.gem,.meta-card,.map-card,.legend{background:#fff;color:#2a2418}
-  .gem.is-meta,.meta-card{background-image:none}
-  th{background:#f3ead2;color:#6b4a08;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  td{border-color:#d8cdb4}
-  .table-scroll{overflow:visible;border-radius:0}
-  table{min-width:0}
-  .cols{column-count:2}
-  .diamond,.card,.note,th,.stars,.good,.bad,.legend,.gicon,.gsrc,.lvl,.geff{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .gsrc,.lvl{color:#5a5243}
-  .pct,.badge,.rank-badge,.star{color:#8a6a00}
-  .f-common,.g-common a.gname{color:#5a564a}
-  .f-uncommon,.g-uncommon a.gname{color:#2e8b2e}
-  .f-rare,.g-rare a.gname{color:#1d5fb8}
-  .f-epic,.g-epic a.gname{color:#8a3fc7}
-  .g-legendary a.gname{color:#c07c08}
-  .btn{color:#6b4a08;border-color:#6b4a08;background:#f3ead2}
-  .backhome,.totop-wrap{display:none}
-  .hero{min-height:180px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .hero .disclaimer{display:none}
-  a[href]::after{content:""}
+/* Inhalt liegt über den Deko-Ebenen */
+.hero > :not(.mist, .ridges) {
+  position: relative;
+  z-index: 1;
 }
-@page{size:A4;margin:14mm}
+
+.hero .frame-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 0 34px;
+  transform: rotate(45deg);
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 24px rgb(232 161 60 / 0.35), inset 0 0 14px rgb(232 161 60 / 0.2);
+}
+
+.hero .frame-logo i {
+  transform: rotate(-45deg);
+  font-style: normal;
+  font-size: 26px;
+  color: var(--ember);
+}
+
+.hero h1.title {
+  font-variant: normal;
+  font-weight: bold;
+  /* Buchstabenabstand skaliert mit: bei 320px Breite ≈ 2px, am Desktop ≈ 10px */
+  letter-spacing: clamp(2px, 2.4vw, 10px);
+  font-size: clamp(30px, 8.5vw, 64px);
+  color: transparent;
+  background: linear-gradient(180deg, #f4d98a 0%, var(--ember) 55%, #8a5a12 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-shadow: 0 0 40px rgb(232 161 60 / 0.25);
+}
+
+.hero .tagline {
+  max-width: 40ch;
+  margin: 10px auto 0;
+  color: var(--muted);
+  font-style: italic;
+  font-size: 1.02em;
+  line-height: 1.65;
+}
+
+.hero .disclaimer {
+  position: absolute;
+  right: 0;
+  bottom: 10px;
+  left: 0;
+  z-index: 1;
+  font-size: 11px;
+  color: #6f6656;
+}
+
+/* ---------- Kacheln zu den Guides ---------- */
+
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.tile {
+  display: block;
+  padding: 22px 20px;
+  text-decoration: none;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.tile:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+.tile .tile-emblem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+  transform: rotate(45deg);
+  border: 1.5px solid var(--gold);
+  border-radius: 6px;
+}
+
+.tile .tile-emblem i {
+  transform: rotate(-45deg);
+  font-style: normal;
+  font-size: 20px;
+}
+
+.tile.juwelen .tile-emblem {
+  background: linear-gradient(135deg, rgb(127 90 255 / 0.25), transparent);
+  box-shadow: 0 0 14px rgb(127 90 255 / 0.3);
+}
+
+.tile.angeln .tile-emblem {
+  background: linear-gradient(135deg, rgb(77 163 255 / 0.25), transparent);
+  box-shadow: 0 0 14px rgb(77 163 255 / 0.3);
+}
+
+.tile.builds .tile-emblem {
+  background: linear-gradient(135deg, rgb(232 161 60 / 0.25), transparent);
+  box-shadow: 0 0 14px rgb(232 161 60 / 0.3);
+}
+
+.tile.bausteine .tile-emblem {
+  background: linear-gradient(135deg, rgb(110 207 94 / 0.22), transparent);
+  box-shadow: 0 0 14px rgb(110 207 94 / 0.28);
+}
+
+.tile h2 {
+  margin: 0 0 6px;
+  padding: 0;
+  border: none;
+}
+
+.tile p {
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+.tile .open {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--gold);
+  font-weight: bold;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+
+
+/* ==========================================================================
+   6. Angeln (angeln.html)
+   ========================================================================== */
+
+/* Legende als Zeile im Hinweiskasten */
+.note.note-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+
+/* Zwischenüberschrift je Rarität, Farbe kommt von .f-* */
+.rarity-heading {
+  font-variant: small-caps;
+  letter-spacing: 1px;
+  margin: 16px 0 8px;
+}
+
+.fish-card,
+.spot-card {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.fish-card .body,
+.spot-card .body {
+  flex: 1;
+}
+
+.fish-card .diamond {
+  width: 15px;
+  height: 15px;
+}
+
+.fish-card .fname {
+  font-weight: bold;
+}
+
+.fish-card .fuse {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.spot-card .diamond {
+  background: var(--gold);
+}
+
+.spot-card .sname {
+  color: var(--ember);
+  font-weight: bold;
+}
+
+.spot-card .sdetail {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+
+/* ==========================================================================
+   7. Juwelen (juwelen.html)
+   ========================================================================== */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 4px 0 16px;
+  padding: 10px 14px;
+  font-size: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend .star {
+  font-size: 15px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  transform: rotate(45deg);
+  border: 1px solid rgb(0 0 0 / 0.35);
+}
+
+.cols {
+  column-count: 2;
+  column-gap: 34px;
+}
+
+.cols.cols-1 {
+  column-count: 1;
+}
+
+/* ---------- Juwel-Einträge ---------- */
+
+.gem {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  list-style: none;
+  break-inside: avoid;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--rar-common);
+  border-radius: 6px;
+}
+
+.gem.is-meta {
+  background: linear-gradient(90deg, rgb(255 210 77 / 0.06), transparent 65%), var(--panel);
+}
+
+/* Icon-Rahmen in Raritätsfarbe (currentColor) */
+.gicon {
+  display: flex;
+  flex: 0 0 38px;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin-top: 2px;
+  overflow: hidden;
+  border: 1.5px solid currentColor;
+  border-radius: 7px;
+  box-shadow: 0 0 9px -2px currentColor, inset 0 0 6px -3px currentColor;
+}
+
+.gicon img {
+  display: block;
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+}
+
+/* Ersatz-Symbol, falls das Icon nicht lädt */
+.gicon svg {
+  display: none;
+  width: 58%;
+  height: 58%;
+  fill: currentColor;
+}
+
+.gicon.nopic img {
+  display: none;
+}
+
+.gicon.nopic svg {
+  display: block;
+}
+
+.g-common .gicon {
+  color: var(--rar-common);
+  background: rgb(207 201 189 / 0.1);
+}
+
+.g-uncommon .gicon {
+  color: var(--rar-uncommon);
+  background: rgb(110 207 94 / 0.1);
+}
+
+.g-rare .gicon {
+  color: var(--rar-rare);
+  background: rgb(77 163 255 / 0.1);
+}
+
+.g-epic .gicon {
+  color: var(--rar-epic);
+  background: rgb(192 125 255 / 0.1);
+}
+
+.g-legendary .gicon {
+  color: var(--rar-legendary);
+  background: rgb(255 171 61 / 0.1);
+}
+
+.g-common {
+  border-left-color: var(--rar-common);
+}
+
+.g-uncommon {
+  border-left-color: var(--rar-uncommon);
+}
+
+.g-rare {
+  border-left-color: var(--rar-rare);
+}
+
+.g-epic {
+  border-left-color: var(--rar-epic);
+}
+
+.g-legendary {
+  border-left-color: var(--rar-legendary);
+}
+
+a.gname {
+  font-weight: bold;
+  text-decoration: none;
+  border-bottom: 1px dotted currentColor;
+}
+
+a.gname:hover {
+  color: var(--ember) !important;
+  border-bottom-color: var(--ember);
+}
+
+.g-common a.gname {
+  color: var(--rar-common);
+  border-bottom-color: var(--rar-common);
+}
+
+.g-uncommon a.gname {
+  color: var(--rar-uncommon);
+  border-bottom-color: var(--rar-uncommon);
+}
+
+.g-rare a.gname {
+  color: var(--rar-rare);
+  border-bottom-color: var(--rar-rare);
+}
+
+.g-epic a.gname {
+  color: var(--rar-epic);
+  border-bottom-color: var(--rar-epic);
+}
+
+.g-legendary a.gname {
+  color: var(--rar-legendary);
+  border-bottom-color: var(--rar-legendary);
+}
+
+.gsrc {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.gsrc small {
+  color: var(--gem2);
+}
+
+.geff {
+  display: block;
+  margin-top: 5px;
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.geff b {
+  color: var(--gem2);
+  letter-spacing: 0.5px;
+}
+
+/* ---------- Meta-Empfehlungen ---------- */
+
+.star {
+  margin-left: 6px;
+  color: var(--meta);
+  font-size: 18px;
+  text-decoration: none;
+  text-shadow: 0 0 6px rgb(255 210 77 / 0.45);
+}
+
+.star-link {
+  text-decoration: none;
+}
+
+.rank-badge {
+  display: inline-block;
+  min-width: 26px;
+  margin-right: 8px;
+  padding: 1px 7px;
+  vertical-align: middle;
+  text-align: center;
+  color: var(--meta);
+  font-size: 13.5px;
+  font-weight: bold;
+  background: rgb(255 210 77 / 0.08);
+  border: 1.5px solid var(--meta);
+  border-radius: 20px;
+}
+
+.meta-card {
+  margin: 0 0 10px;
+  padding: 12px 14px;
+  list-style: none;
+  break-inside: avoid;
+  background: linear-gradient(90deg, rgb(255 210 77 / 0.07), transparent 70%), var(--panel);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--meta);
+  border-radius: 6px;
+}
+
+.meta-card .mtxt {
+  display: block;
+  margin-top: 4px;
+  color: var(--text);
+  font-size: 0.95em;
+}
+
+
+/* ==========================================================================
+   8. Meta-Builds (builds.html)
+   ========================================================================== */
+
+/* Karten-Raster: höchstens zwei nebeneinander */
+.page-builds .cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+}
+
+@media (max-width: 820px) {
+  .page-builds .cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Listen in den Karten: untereinander mit hängendem Einzug */
+.page-builds ul.detail {
+  list-style: none;
+  margin-top: 8px;
+}
+
+.page-builds ul.detail li {
+  display: block;
+  position: relative;
+  padding: 4px 0 4px 22px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.page-builds ul.detail li::before {
+  content: "✦";
+  position: absolute;
+  top: 5px;
+  left: 2px;
+  color: var(--gold);
+}
+
+.page-builds ul.detail b {
+  color: var(--gem2);
+}
+
+.page-builds .meta-card .mtxt {
+  margin-top: 4px;
+  margin-bottom: 2px;
+}
+
+/* Keine Zeichen-Umbrüche mitten im Wort, lieber Silbentrennung */
+.page-builds th,
+.page-builds td {
+  word-break: normal;
+  hyphens: auto;
+}
+
+
+/* ==========================================================================
+   9. Baublöcke-Checkliste (bausteine.html)
+   ========================================================================== */
+
+/* ---------- Werkzeugleiste (bleibt beim Scrollen oben) ---------- */
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 10px 0 8px;
+  margin-bottom: 6px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.progress .bar {
+  flex: 1;
+  height: 10px;
+  overflow: hidden;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.progress .bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--ember));
+  transition: width 0.25s;
+}
+
+.progress .count {
+  color: var(--gold);
+  font-weight: bold;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.controls input[type="search"] {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 8px 11px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.controls input[type="search"]:focus {
+  border-color: var(--gold);
+}
+
+/* Kleine Buttons in der Werkzeugleiste */
+.sbtn {
+  padding: 7px 13px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  white-space: nowrap;
+  color: var(--gold);
+  background: linear-gradient(180deg, rgb(201 162 39 / 0.16), rgb(201 162 39 / 0.05));
+  border: 1.5px solid var(--gold);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.sbtn:hover {
+  color: var(--ember);
+  border-color: var(--ember);
+}
+
+.sbtn.ghost {
+  color: var(--muted);
+  background: none;
+  border-color: var(--line);
+}
+
+.sbtn.ghost:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+/* Filter-Chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.chip {
+  padding: 4px 11px;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.chip[aria-pressed="true"] {
+  color: var(--text);
+  background: rgb(201 162 39 / 0.14);
+  border-color: var(--gold);
+}
+
+.chip.toggle {
+  margin-left: auto;
+}
+
+/* Sprungmarken zu den Sets */
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 10px 0 0;
+  font-size: 13.5px;
+}
+
+.jump a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.jump a:hover {
+  color: var(--ember);
+}
+
+.jump b {
+  color: var(--gold);
+  font-weight: normal;
+}
+
+/* ---------- Banner für geteilte Listen ---------- */
+
+.shared-banner {
+  display: none;
+  margin: 10px 0;
+  padding: 12px 14px;
+  background: rgb(127 92 255 / 0.14);
+  border: 1px solid var(--gem);
+  border-radius: 8px;
+}
+
+.shared-banner.on {
+  display: block;
+}
+
+.shared-banner p {
+  margin-bottom: 8px;
+}
+
+.shared-banner .sbtn {
+  margin: 2px 6px 2px 0;
+}
+
+/* ---------- Set-Überschrift mit Fortschritt ---------- */
+
+h2 .gcount {
+  float: right;
+  margin-top: 3px;
+  font-variant: normal;
+  letter-spacing: 0;
+  font-size: 14px;
+  color: var(--gold);
+}
+
+h2 .gcount.done::before {
+  content: "✓ ";
+}
+
+.gsub {
+  margin: -6px 0 10px 14px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-style: italic;
+}
+
+/* ---------- Blocktabelle ---------- */
+
+table.blocks {
+  min-width: 0;
+}
+
+table.blocks td {
+  vertical-align: middle;
+}
+
+.c-chk {
+  width: 40px;
+  text-align: center;
+}
+
+.c-chk input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+.viewmode .c-chk input {
+  cursor: not-allowed;
+}
+
+.c-ico {
+  width: 52px;
+}
+
+.bico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+
+.bico img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Ersatz-Symbol, falls das Icon nicht lädt */
+.bico svg {
+  display: none;
+  width: 60%;
+  height: 60%;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.bico.nopic svg {
+  display: block;
+}
+
+a.bname {
+  color: var(--text);
+  font-weight: bold;
+  text-decoration: none;
+  border-bottom: 1px dotted var(--muted);
+}
+
+a.bname:hover {
+  color: var(--ember);
+  border-bottom-color: var(--ember);
+}
+
+.bnote {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-style: italic;
+}
+
+.c-typ {
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* Typ in der Namenszeile, nur in der Handy-Ansicht */
+.typ-inline {
+  display: none;
+}
+
+/* Art der Freischaltung */
+.utag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  font-size: 11.5px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.u-F .utag {
+  color: var(--ember);
+  border-color: var(--ember);
+}
+
+.u-Q .utag {
+  color: var(--gem2);
+  border-color: var(--gem2);
+}
+
+.u-G .utag {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.u-D .utag {
+  color: var(--rar-rare);
+  border-color: var(--rar-rare);
+}
+
+.warn {
+  display: block;
+  margin-top: 2px;
+  color: var(--meta);
+  font-size: 12.5px;
+}
+
+.c-ing {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.c-ing small {
+  display: block;
+  color: var(--gem2);
+}
+
+/* Abgehakte Blöcke */
+tr.found td {
+  background: rgb(110 207 94 / 0.07);
+}
+
+tr.found a.bname {
+  color: var(--rar-uncommon);
+}
+
+tr.found .bico {
+  border-color: var(--rar-uncommon);
+}
+
+.empty {
+  padding: 20px;
+  text-align: center;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* ---------- Handy: jede Zeile wird zur kompakten Karte ---------- */
+
+@media (max-width: 640px) {
+  .toolbar {
+    position: static;
+  }
+
+  .chip.toggle {
+    margin-left: 0;
+  }
+
+  h2 .gcount {
+    float: none;
+    display: block;
+    margin-top: 2px;
+  }
+
+  #list .table-scroll {
+    margin: 0;
+    overflow: visible;
+    border: none;
+  }
+
+  table.blocks,
+  table.blocks tbody {
+    display: block;
+    background: none;
+  }
+
+  table.blocks thead {
+    display: none;
+  }
+
+  table.blocks tr {
+    display: grid;
+    grid-template-columns: 34px 44px 1fr;
+    grid-template-areas:
+      "chk ico name"
+      "chk ico how"
+      "chk ico ing";
+    column-gap: 8px;
+    row-gap: 2px;
+    margin-bottom: 7px;
+    padding: 9px 10px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  table.blocks tr.found {
+    background: linear-gradient(90deg, rgb(110 207 94 / 0.09), transparent 70%), var(--panel);
+    border-color: rgb(110 207 94 / 0.45);
+  }
+
+  table.blocks td {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: none;
+    background: none !important;
+  }
+
+  .c-chk {
+    grid-area: chk;
+    align-self: center;
+  }
+
+  .c-ico {
+    grid-area: ico;
+    align-self: center;
+  }
+
+  .c-name {
+    grid-area: name;
+  }
+
+  .c-typ {
+    display: none !important;
+  }
+
+  .typ-inline {
+    display: inline;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: normal;
+  }
+
+  .c-how {
+    grid-area: how;
+    font-size: 14px;
+  }
+
+  .c-ing {
+    grid-area: ing;
+    font-size: 13px;
+  }
+
+  .c-ing small {
+    display: inline;
+  }
+}
+
+
+/* ==========================================================================
+   10. Responsive
+   ========================================================================== */
+
+@media (max-width: 760px) {
+  body {
+    font-size: 15px;
+  }
+
+  .cards,
+  .home-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cols {
+    column-count: 1;
+  }
+
+  [id] {
+    scroll-margin-top: 10px;
+  }
+
+  .hero {
+    min-height: 340px;
+    padding: 30px 14px;
+  }
+
+  .hero .frame-logo {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 24px;
+  }
+
+  .hero .frame-logo i {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 480px) {
+  .table-scroll {
+    margin: 0 -6px;
+  }
+
+  th,
+  td {
+    padding: 7px 8px;
+  }
+
+  table {
+    min-width: 520px;
+    font-size: 14px;
+  }
+
+  .gem-icon {
+    width: 12px;
+    height: 12px;
+    margin-right: 7px;
+  }
+
+  .hero h1.title {
+    letter-spacing: 1.5px;
+  }
+}
+
+/* Weniger Bewegung, wenn im System so eingestellt */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+
+  .tile:hover {
+    transform: none;
+  }
+}
+
+
+/* ==========================================================================
+   11. Druck / PDF-Export (A4, helle Farben)
+   ========================================================================== */
+
+@media print {
+  body {
+    padding: 6mm;
+    color: var(--print-text);
+    background: var(--print-bg);
+  }
+
+  header,
+  header::after {
+    background: var(--print-bg);
+  }
+
+  .note,
+  .card,
+  table,
+  .gem,
+  .meta-card,
+  .map-card,
+  .legend {
+    color: var(--print-text);
+    background: #fff;
+  }
+
+  .gem.is-meta,
+  .meta-card {
+    background-image: none;
+  }
+
+  th {
+    color: var(--print-accent);
+    background: var(--print-head);
+  }
+
+  td {
+    border-color: var(--print-line);
+  }
+
+  .table-scroll {
+    overflow: visible;
+    border-radius: 0;
+  }
+
+  table {
+    min-width: 0;
+  }
+
+  .cols {
+    column-count: 2;
+  }
+
+  /* Hintergrundfarben beim Drucken erhalten */
+  .diamond,
+  .swatch,
+  .card,
+  .note,
+  th,
+  .stars,
+  .good,
+  .bad,
+  .legend,
+  .gicon,
+  .gsrc,
+  .lvl,
+  .geff,
+  .hero,
+  .bico,
+  tr.found td {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .gsrc,
+  .lvl {
+    color: var(--print-muted);
+  }
+
+  .pct,
+  .badge,
+  .rank-badge,
+  .star {
+    color: var(--print-gold);
+  }
+
+  .f-common,
+  .g-common a.gname {
+    color: #5a564a;
+  }
+
+  .f-uncommon,
+  .g-uncommon a.gname {
+    color: #2e8b2e;
+  }
+
+  .f-rare,
+  .g-rare a.gname {
+    color: #1d5fb8;
+  }
+
+  .f-epic,
+  .g-epic a.gname {
+    color: #8a3fc7;
+  }
+
+  .g-legendary a.gname {
+    color: #c07c08;
+  }
+
+  .btn {
+    color: var(--print-accent);
+    background: var(--print-head);
+    border-color: var(--print-accent);
+  }
+
+  .backhome,
+  .totop-wrap {
+    display: none;
+  }
+
+  .hero {
+    min-height: 180px;
+  }
+
+  .hero .disclaimer {
+    display: none;
+  }
+
+  a[href]::after {
+    content: "";
+  }
+
+  /* Baublöcke: nur die Liste mit den aktuellen Häkchen drucken */
+  .toolbar,
+  .shared-banner,
+  .howto {
+    display: none !important;
+  }
+
+  tr.found td {
+    background: #eef6e8;
+  }
+
+  a.bname,
+  tr.found a.bname {
+    color: var(--print-text);
+    border: none;
+  }
+
+  .c-ing,
+  .c-typ,
+  .bnote {
+    color: var(--print-muted);
+  }
+
+  .utag {
+    color: var(--print-muted) !important;
+    border-color: #b8ad94 !important;
+  }
+
+  .bico {
+    background: var(--print-head);
+  }
+
+  h2 .gcount {
+    color: var(--print-gold);
+  }
+
+  table.blocks tr {
+    break-inside: avoid;
+  }
+}

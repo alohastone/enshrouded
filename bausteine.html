@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enshrouded – Baublöcke-Checkliste</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&amp;display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div class="wrap" id="top">
+
+    <a class="btn backhome" href="index.html">← Zur Übersicht</a>
+    <header>
+      <h1><span class="gem-icon"></span>Baublöcke-Checkliste</h1>
+      <p class="sub">Alle Bau-, Dach- und Überwucherungsblöcke nach Biom-Set — mit Fundorten, Freischaltung und Zutaten
+        · Stand Update 1.0</p>
+    </header>
+
+    <div class="note howto">
+      <ul class="rules">
+        <li><b>Abhaken:</b> Kästchen anklicken, sobald du den Block freigeschaltet hast. Der Fortschritt steht direkt in
+          der Adresszeile und wird zusätzlich in diesem Browser gespeichert.</li>
+        <li><b>Teilen:</b> „Link kopieren“ erzeugt einen Link mit deinem Stand — z. B. fürs Handy als zweiten
+          Bildschirm oder für deine Koop-Gruppe. Ein geteilter Link überschreibt deine eigene Liste nicht.</li>
+        <li><b>Sets:</b> Die Gruppen entsprechen den Baublock-Sets im Tagebuch (74 Blöcke). Ein komplettes Set gibt
+          Erfahrungspunkte. Alle Set-Blöcke werden an der <b>Werkbank</b> hergestellt, Überwucherungen bei der
+          <b>Bäuerin</b>.</li>
+        <li><b>Fundort</b> heißt: Den Block bzw. das Muster dort aufheben — damit wird das Rezept freigeschaltet. Klick
+          auf den Namen öffnet die Detailseite auf enshrouded.tools.</li>
+      </ul>
+    </div>
+
+    <div class="shared-banner" id="shared" role="status">
+      <p><b>Geteilte Liste — Ansicht</b> (<span id="sharedCount"></span>). Deine eigene Liste bleibt unverändert, bis
+        du dich entscheidest.</p>
+      <button class="sbtn" id="adopt" type="button">Als meine übernehmen</button>
+      <button class="sbtn ghost" id="backMine" type="button">Zurück zu meiner Liste</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="progress">
+        <div class="bar"><i id="bar"></i></div>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="controls">
+        <input type="search" id="q" placeholder="Block suchen …" aria-label="Block suchen">
+        <button class="sbtn" id="share" type="button">🔗 Link kopieren</button>
+        <button class="sbtn ghost" id="reset" type="button">Alle zurücksetzen</button>
+      </div>
+      <div class="chips" id="chips">
+        <button class="chip" type="button" data-u="R" aria-pressed="true">⛏ Ressource</button>
+        <button class="chip" type="button" data-u="F" aria-pressed="true">📍 Fundort</button>
+        <button class="chip" type="button" data-u="Q" aria-pressed="true">📜 Quest</button>
+        <button class="chip" type="button" data-u="G" aria-pressed="true">⚔ Gegner</button>
+        <button class="chip" type="button" data-u="D" aria-pressed="true">🎁 DLC</button>
+        <button class="chip toggle" type="button" id="hideFound" aria-pressed="false">Gefundene ausblenden</button>
+      </div>
+      <nav class="jump" id="jump" aria-label="Sprung zu Set"></nav>
+    </div>
+
+    <div id="list"></div>
+    <p class="empty" id="empty" hidden>Keine Blöcke passen zu Suche und Filtern.</p>
+
+    <div class="totop-wrap"><a class="btn" href="#top">↑ Nach oben</a></div>
+    <footer>Fan-Projekt ohne Verbindung zu Keen Games · Quellen: enshrouded.tools (deutsche Namen, Rezepte,
+      Freischalt-Bedingungen aus den Spieldaten, Icons), enshrouded.wiki.gg (Fundorte, Stand v1.0.0.0), Steam-Community-Guide
+      „All Building Blocks Database“ (Reihenfolge innerhalb der Sets) · Stand Update 1.0 · Angaben ohne Gewähr. Widersprüche
+      zwischen den Quellen sind mit ⚠ markiert.<br>Print: Strg+P → „Als PDF speichern“ druckt die aktuelle Ansicht mit
+      deinen Häkchen.</footer>
+
+  </div>
+
+  <script>
+    const BLOCKS = [
+      {"n": 0, "s": 1, "id": "rough-wood-block", "u": "R", "how": "Holzscheite aufnehmen (mit Werkbank) – praktisch ab Spielstart", "de": "Grober Holzblock", "t": "Block", "icon": "/img/items/rough-wood-block.webp", "ing": "2× Holzscheite"},
+      {"n": 1, "s": 1, "id": "rough-stone-block", "u": "R", "how": "Stein aufnehmen (mit Werkbank) – praktisch ab Spielstart", "de": "Grober Steinblock", "t": "Block", "icon": "/img/items/rough-stone-block.webp", "ing": "2× Stein"},
+      {"n": 2, "s": 1, "id": "rough-flintstone-block", "u": "R", "how": "Feuerstein aufnehmen", "de": "Grober Feuersteinblock", "t": "Block", "icon": "/img/items/rough-flintstone-block.webp", "ing": "10× Feuerstein"},
+      {"n": 3, "s": 1, "id": "mycelium-overgrown-block", "u": "R", "how": "Myzel aufnehmen", "de": "Myzelbewachsener Block", "t": "Block", "icon": "/img/items/mycelium-overgrown-block.webp", "ing": "2× Stein, 2× Myzel"},
+      {"n": 4, "s": 1, "id": "shroud-wood-block", "u": "R", "how": "Miasma-Holz aufnehmen (mit Werkbank)", "de": "Miasmaholz-Block", "t": "Block", "icon": "/img/items/shroud-wood-block.webp", "ing": "2× Miasma-Holz"},
+      {"n": 5, "s": 1, "id": "tarred-wood-block", "u": "R", "how": "Teer aufnehmen", "de": "Geteerter Holzblock", "t": "Block", "icon": "/img/items/tarred-wood-block.webp", "ing": "2× Holzscheite, 2× Teer"},
+      {"n": 6, "s": 1, "id": "metal-block", "u": "R", "how": "Metallplatten aufnehmen", "de": "Metallblock", "t": "Block", "icon": "/img/items/metal-block.webp", "ing": "1× Metallplatten, 5× beliebiges Holz"},
+      {"n": 7, "s": 1, "id": "blue-luminescent-block", "u": "R", "how": "Leuchtbewuchs aufnehmen", "de": "Leuchtblock", "t": "Block", "icon": "/img/items/blue-luminescent-block.webp", "ing": "5× Stein, 5× Leuchtbewuchs"},
+      {"n": 8, "s": 1, "id": "white-luminescent-block", "u": "R", "how": "Weiß leuchtende Substanz aufnehmen", "de": "Weißer Leuchtblock", "t": "Block", "icon": "/img/items/white-luminescent-block.webp", "ing": "5× Stein, 5× Weiß leuchtende Substanz", "warn": "Spieldaten (enshrouded.tools) nennen „Holzsäure“ als Auslöser, das Wiki „Weiß leuchtende Substanz“"},
+      {"n": 9, "s": 1, "id": "plant-fiber-roof-block", "u": "R", "how": "Pflanzenfaser aufnehmen (mit Werkbank)", "de": "Pflanzenfaser-Dachblock", "t": "Dach", "icon": "/img/items/plant-fiber-roof-block.webp", "ing": "5× Pflanzenfaser"},
+      {"n": 10, "s": 1, "id": "stone-shingle-roof-block", "u": "R", "how": "Feuerstein aufnehmen (mit Werkbank)", "de": "Steinziegeldach-Block", "t": "Dach", "icon": "/img/items/stone-shingle-roof-block.webp", "ing": "5× Stein, 5× Feuerstein"},
+      {"n": 11, "s": 1, "id": "tarred-shingle-roof-block", "u": "R", "how": "Teer aufnehmen (mit Werkbank)", "de": "Geteerter Ziegeldach-Block", "t": "Dach", "icon": "/img/items/tarred-shingle-roof-block.webp", "ing": "5× Holzscheite, 5× Teer"},
+      {"n": 12, "s": 1, "id": "bone-block", "u": "F", "how": "Versteckter Grabeingang (Hochweiden)", "de": "Knochenblock", "t": "Block", "icon": "/img/items/bone-block.webp", "ing": "10× Knochen"},
+      {"n": 13, "s": 1, "id": "roughly-cut-stone-block", "u": "F", "how": "Niemandstal", "de": "Grob behauener Steinblock", "t": "Block", "icon": "/img/items/roughly-cut-stone-block.webp", "ing": "8× Stein, 2× Schutt"},
+      {"n": 14, "s": 1, "id": "hollow-halls-block", "u": "F", "how": "Hochweiden – Hallen der Erloschenen", "de": "Hallen der Erloschenen Block", "t": "Block", "icon": "/img/items/hollow-halls-block.webp", "ing": "5× Stein, 1× Teer"},
+      {"n": 15, "s": 2, "id": "refined-wood-block", "u": "R", "how": "Holzbretter aufnehmen", "de": "Veredelter Holzblock", "t": "Block", "icon": "/img/items/refined-wood-block.webp", "ing": "8× Holzbretter, 2× Holzscheite"},
+      {"n": 16, "s": 2, "id": "copper-block", "u": "R", "how": "Kupferbarren aufnehmen", "de": "Kupferblock", "t": "Block", "icon": "/img/items/copper-block.webp", "ing": "1× Kupferbarren, 5× beliebiges Holz"},
+      {"n": 17, "s": 2, "id": "fired-bricks-block", "u": "R", "how": "Gebrannter Ziegel aufnehmen", "de": "Gebrannter Ziegelblock", "t": "Block", "icon": "/img/items/fired-bricks-block.webp", "ing": "10× Gebrannter Ziegel"},
+      {"n": 18, "s": 2, "id": "green-luminescent-block", "u": "R", "how": "Gereinigter Schleim aufnehmen", "de": "Grüner Leuchtblock", "t": "Block", "icon": "/img/items/green-luminescent-block.webp", "ing": "5× Stein, 5× Gereinigter Schleim"},
+      {"n": 19, "s": 2, "id": "roof-tiles-block", "u": "R", "how": "Lehmklumpen aufnehmen", "de": "Dachschindel Block", "t": "Dach", "icon": "/img/items/roof-tiles-block.webp", "ing": "4× Gebrannter Ziegel, 1× Lehmklumpen, 1× Pflanzenfaser"},
+      {"n": 20, "s": 2, "id": "half-timbered-block", "u": "F", "how": "Diadwyn (bei einem Zelt)", "de": "Fachwerkblock", "t": "Block", "icon": "/img/items/half-timbered-block.webp", "ing": "5× Lehmklumpen, 5× Holzscheite"},
+      {"n": 21, "s": 2, "id": "citywall-block", "u": "F", "how": "Grenzwache „Rehklang“ (in einem Turm)", "de": "Stadtmauer-Block", "t": "Block", "icon": "/img/items/citywall-block.webp", "ing": "8× Düsterdickicht-Stein, 2× Düsterdickicht-Erde"},
+      {"n": 22, "s": 2, "id": "weathered-stone-block", "u": "F", "how": "Dornenbusch-Friedhof", "de": "Verwitterter Steinblock", "t": "Block", "icon": "/img/items/weathered-stone-block.webp", "ing": "5× Stein, 5× Düsterdickicht-Stein"},
+      {"n": 23, "s": 2, "id": "brick-timbered-block", "u": "F", "how": "Kelvinsruhe", "de": "Ziegel-Fachwerkblock", "t": "Block", "icon": "/img/items/brick-timbered-block.webp", "ing": "1× Gebrannter Ziegelblock, 5× Holzscheite"},
+      {"n": 24, "s": 2, "id": "red-marble-block", "u": "F", "how": "Düsterdickicht – Hallen der Erloschenen", "de": "Roter Marmorblock", "t": "Block", "icon": "/img/items/red-marble-block.webp", "ing": "10× Rotes Marmorfragment"},
+      {"n": 25, "s": 2, "id": "temple-stones", "u": "F", "how": "Baumwipfel Vukah-Siedlung", "de": "Tempelsteine", "t": "Block", "icon": "/img/items/temple-stones.webp", "ing": "8× Schwarzmoor Stein, 2× Schwarzmoor Erde"},
+      {"n": 26, "s": 2, "id": "plaited-block", "u": "F", "how": "Verlassenes Vukah-Dorf im Schwarzmoor (dt. Ortsname nicht verifiziert)", "de": "Geflochtener Block", "t": "Block", "icon": "/img/items/plaited-block.webp", "ing": "10× Äste"},
+      {"n": 27, "s": 2, "id": "ornate-wood-block", "u": "F", "how": "Irrwurzburg (Block aufheben)", "de": "Verzierter Holzblock", "t": "Block", "icon": "/img/items/ornate-wood-block.webp", "ing": "10× Holzbretter"},
+      {"n": 28, "s": 3, "id": "refined-stone-block", "u": "R", "how": "Schreiner-Werkzeuge erhalten", "de": "Veredelter Steinblock", "t": "Block", "icon": "/img/items/refined-stone-block.webp", "ing": "5× Kalkstein, 5× Feuerstein"},
+      {"n": 29, "s": 3, "id": "bronze-block", "u": "R", "how": "Bronzebarren aufnehmen", "de": "Bronzeblock", "t": "Block", "icon": "/img/items/bronze-block.webp", "ing": "1× Bronzebarren, 5× beliebiges Holz"},
+      {"n": 30, "s": 3, "id": "straw-roof-block", "u": "R", "how": "Stroh aufnehmen", "de": "Strohdachblock", "t": "Dach", "icon": "/img/items/straw-roof-block.webp", "ing": "5× Stroh"},
+      {"n": 31, "s": 3, "id": "tarred-straw-block", "u": "R", "how": "Stroh aufnehmen", "de": "Geteerter Strohblock", "t": "Dach", "icon": "/img/items/tarred-straw-block.webp", "ing": "4× Stroh, 1× Teer"},
+      {"n": 32, "s": 3, "id": "limestone-block", "u": "F", "how": "Surats Rast", "de": "Kalkstein-Block", "t": "Block", "icon": "/img/items/limestone-block.webp", "ing": "6× Kalkstein, 4× Hochweiden-Erde"},
+      {"n": 33, "s": 3, "id": "castle-wall-stone-block", "u": "F", "how": "Bergbau-Spalt", "de": "Burgmauer-Steinblock", "t": "Block", "icon": "/img/items/castle-wall-stone-block.webp", "ing": "5× Stein, 5× Nomaden-Anhöhen-Erde"},
+      {"n": 34, "s": 3, "id": "regular-stone-block", "u": "F", "how": "Zerstörte Brücke", "de": "Normaler Steinblock", "t": "Block", "icon": "/img/items/regular-stone-block.webp", "ing": "10× Stein"},
+      {"n": 35, "s": 3, "id": "fancy-stone-block", "u": "F", "how": "Rabenblick Bergfried", "de": "Schicker Steinblock", "t": "Block", "icon": "/img/items/fancy-stone-block.webp", "ing": "7× Kalkstein, 3× Holzbretter"},
+      {"n": 36, "s": 3, "id": "mixed-sandstone-block", "u": "F", "how": "Plünderer-Außenposten", "de": "Gemischter Sandsteinblock", "t": "Block", "icon": "/img/items/mixed-sandstone-block.webp", "ing": "5× Sandstein, 5× Kalkstein"},
+      {"n": 37, "s": 3, "id": "ectoplasm-block", "u": "F", "how": "Nomaden-Anhöhen – Hallen der Erloschenen", "de": "Ektoplasma-Block", "t": "Block", "icon": "/img/items/ectoplasm-block.webp", "ing": "5× Feuerstein, 5× Ektoplasma-Splitter"},
+      {"n": 38, "s": 4, "id": "palm-wood-block", "u": "R", "how": "Palmholz-Stämme aufnehmen", "de": "Palmholz-Block", "t": "Block", "icon": "/img/items/palm-wood-block.webp", "ing": "7× Palmholz-Stämme, 3× Holzscheite"},
+      {"n": 39, "s": 4, "id": "regular-sandstone-block", "u": "R", "how": "Sandstein aufnehmen", "de": "Normaler Sandsteinblock", "t": "Block", "icon": "/img/items/regular-sandstone-block.webp", "ing": "8× Sandstein, 2× Lehmklumpen"},
+      {"n": 40, "s": 4, "id": "rough-sandstone-block", "u": "R", "how": "Sandstein aufnehmen", "de": "Grober Sandsteinblock", "t": "Block", "icon": "/img/items/rough-sandstone-block.webp", "ing": "10× Sandstein"},
+      {"n": 41, "s": 4, "id": "refined-sandstone-block", "u": "R", "how": "Sandstein aufnehmen", "de": "Veredelter Sandsteinblock", "t": "Block", "icon": "/img/items/refined-sandstone-block.webp", "ing": "5× Sandstein, 2× Sand, 2× Lehmklumpen, 1× Indigo Pflanze"},
+      {"n": 42, "s": 4, "id": "iron-block", "u": "R", "how": "Eisenbarren aufnehmen", "de": "Eisenblock", "t": "Block", "icon": "/img/items/iron-block.webp", "ing": "1× Eisenbarren, 5× beliebiges Holz"},
+      {"n": 43, "s": 4, "id": "yellow-luminescent-block", "u": "R", "how": "Glas aufnehmen", "de": "Gelber Leuchtblock", "t": "Block", "icon": "/img/items/yellow-luminescent-block.webp", "ing": "3× Glas, 3× Safran, 4× Feuerstein"},
+      {"n": 44, "s": 4, "id": "well-block", "u": "F", "how": "Elixierbrunnen im Ödland", "de": "Brunnenblock", "t": "Block", "icon": "/img/items/well-block.webp", "ing": "8× Stein, 2× Miasma-Flüssigkeit"},
+      {"n": 45, "s": 4, "id": "desert-temple-block", "u": "F", "how": "Sonnentempel im Südwesten des Ödlands", "de": "Wüstentempel-Block", "t": "Block", "icon": "/img/items/desert-temple-block.webp", "ing": "8× Sandstein, 2× Indigo Pflanze"},
+      {"n": 46, "s": 4, "id": "desert-city-wall", "u": "F", "how": "Taverne „Fray der Ferne“", "de": "Wüsten-Stadtmauer", "t": "Block", "icon": "/img/items/desert-city-wall.webp", "ing": "15× Sandstein"},
+      {"n": 47, "s": 4, "id": "highly-polished-stone-block", "u": "G", "how": "Beute der Plünderer-Geifermutter in Ozeanherz", "de": "Hochglanzpolierter Steinblock", "t": "Block", "icon": "/img/items/highly-polished-stone-block.webp", "ing": "15× Stein"},
+      {"n": 48, "s": 4, "id": "desert-shingle-roof-block", "u": "F", "how": "Saphirstrand", "de": "Wüsten Dachschindel-Block", "t": "Dach", "icon": "/img/items/desert-shingle-roof-block.webp", "ing": "10× Lehmklumpen, 1× Bronzebarren, 1× Lapislazuli"},
+      {"n": 49, "s": 5, "id": "conifer-wood-block", "u": "R", "how": "Nadelbaumstämme aufnehmen", "de": "Nadelbaum-Holzblock", "t": "Block", "icon": "/img/items/conifer-wood-block.webp", "ing": "10× Nadelbaumstämme"},
+      {"n": 50, "s": 5, "id": "granite-block", "u": "R", "how": "Granit aufnehmen", "de": "Granitblock", "t": "Block", "icon": "/img/items/granite-block.webp", "ing": "10× Granit"},
+      {"n": 51, "s": 5, "id": "granite-ornamented-roof-block", "u": "R", "how": "Silberbarren aufnehmen", "de": "Verzierter Granitdach-Block", "t": "Dach", "icon": "/img/items/granite-ornamented-roof-block.webp", "ing": "10× Granit, 1× Silberbarren"},
+      {"n": 52, "s": 5, "id": "granite-shingle-roof-block", "u": "R", "how": "Granit aufnehmen", "de": "Granitschindeldach-Block", "t": "Dach", "icon": "/img/items/granite-shingle-roof-block.webp", "ing": "10× Granit"},
+      {"n": 53, "s": 5, "id": "polished-granite-block", "u": "F", "how": "Tor-Außenposten „Bora“", "de": "Hochglanzpolierter Granitblock", "t": "Block", "icon": "/img/items/polished-granite-block.webp", "ing": "15× Granit"},
+      {"n": 54, "s": 5, "id": "obsidian-block", "u": "F", "how": "Oben auf der Obsidia Schmiede", "de": "Obsidianblock", "t": "Block", "icon": "/img/items/obsidian-block.webp", "ing": "9× Obsidian, 1× Silberbarren"},
+      {"n": 55, "s": 5, "id": "starlight-block", "u": "F", "how": "Refugium der Nacht", "de": "Sternenlichtblock", "t": "Block", "icon": "/img/items/starlight-block.webp", "ing": "8× Granit, 1× Bronzebarren, 1× Lapislazuli"},
+      {"n": 56, "s": 5, "id": "midnight-tomb-block", "u": "F", "how": "Albapracht-Gipfel – Hallen der Erloschenen", "de": "Mitternachtsgruft-Block", "t": "Block", "icon": "/img/items/midnight-tomb-block.webp", "ing": "9× Rotes Marmorfragment, 1× Bronzebarren"},
+      {"n": 57, "s": 6, "id": "bamboo-wood-block", "u": "R", "how": "Bambusstämme aufnehmen", "de": "Bambusholz Block", "t": "Block", "icon": "/img/items/bamboo-wood-block.webp", "ing": "10× Bambusstämme"},
+      {"n": 58, "s": 6, "id": "castle-block", "u": "R", "how": "Muschelkalk aufnehmen", "de": "Schloss Block", "t": "Block", "icon": "/img/items/castle-block.webp", "ing": "5× Muschelkalk, 5× Granit"},
+      {"n": 59, "s": 6, "id": "palm-leaf-roof-block", "u": "R", "how": "Palmblätter aufnehmen", "de": "Palmenblatt-Dachblock", "t": "Dach", "icon": "/img/items/palm-leaf-roof-block.webp", "ing": "5× Palmblätter"},
+      {"n": 60, "s": 6, "id": "castle-roof-block", "u": "R", "how": "Muschelkalk aufnehmen", "de": "Schloss-Dachblock", "t": "Dach", "icon": "/img/items/castle-roof-block.webp", "ing": "10× Muschelkalk"},
+      {"n": 61, "s": 6, "id": "shell-limestone-shingles", "u": "F", "how": "Dachboden der Taufrisch Farm", "de": "Muschelkalk-Schindeln", "t": "Dach", "icon": "/img/items/shell-limestone-shingles.webp", "ing": "5× Lehmklumpen, 5× Muschelkalk"},
+      {"n": 62, "s": 6, "id": "drak-temple-roof-block", "u": "Q", "how": "Quest „Goldmünzen finden“ (Schreiner)", "de": "Drak Tempeldachblock", "t": "Dach", "icon": "/img/items/drak-temple-roof-block.webp", "ing": "10× Muschelkalk"},
+      {"n": 63, "s": 6, "id": "red-carpet-block", "u": "F", "how": "Strandglas Bucht", "de": "Roter Teppich Block", "t": "Block", "icon": "/img/items/red-carpet-block.webp", "ing": "4× Roter Stoff, 1× Schilf"},
+      {"n": 64, "s": 6, "id": "shell-limestone-block", "u": "R", "how": "Muschelkalk aufnehmen", "de": "Muschelkalkstein Block", "t": "Block", "icon": "/img/items/shell-limestone-block.webp", "ing": "10× Muschelkalk"},
+      {"n": 65, "s": 6, "id": "half-timbered-shell-limestone-block", "u": "R", "how": "Palmblätter aufnehmen", "de": "Muschelkalk-Fachwerkblock", "t": "Block", "icon": "/img/items/half-timbered-shell-limestone-block.webp", "ing": "5× Tropenholz, 5× Muschelkalk"},
+      {"n": 66, "s": 6, "id": "drak-temple-block", "u": "F", "how": "Drak'Dal Tempel", "de": "Drak Tempel Block", "t": "Block", "icon": "/img/items/drak-temple-block.webp", "ing": "9× Muschelkalk, 1× Goldbarren"},
+      {"n": 67, "s": 7, "id": "moonstone-block", "u": "R", "how": "Mondstein aufnehmen", "de": "Mondstein-Block", "t": "Block", "icon": "/img/items/moonstone-block.webp", "ing": "10× Mondstein, 4× Funkel-Staub, 3× Basalt"},
+      {"n": 68, "s": 7, "id": "ancient-stone-block", "u": "R", "how": "Basalt aufnehmen", "de": "Stein-Block der Erbauer", "t": "Block", "icon": "/img/items/ancient-stone-block.webp", "ing": "10× Mondstein, 10× Basalt"},
+      {"n": 69, "s": 7, "id": "ancient-dungeon-block", "u": "R", "how": "Basalt aufnehmen", "de": "Dungeon-Block der Erbauer", "t": "Block", "icon": "/img/items/ancient-dungeon-block.webp", "ing": "10× Basalt"},
+      {"n": 70, "s": 7, "id": "ancient-beacon-block", "u": "F", "how": "Inselruine", "de": "Signal-Block der Erbauer", "t": "Block", "icon": "/img/items/ancient-beacon-block.webp", "ing": "3× Celestium-Erz, 3× Magmagel, 4× Glimmstein"},
+      {"n": 71, "s": 7, "id": "ancient-gold-block", "u": "F", "how": "Die Zitadelle der Erbauer", "de": "Gold-Block der Erbauer", "t": "Block", "icon": "/img/items/ancient-gold-block.webp", "ing": "5× Goldbarren"},
+      {"n": 72, "s": 7, "id": "ancient-circles-block", "u": "F", "how": "Celestium-Bergwerk", "de": "Block der Erbauer", "t": "Block", "icon": "/img/items/ancient-circles-block.webp", "ing": "10× Basalt"},
+      {"n": 73, "s": 7, "id": "weathered-ancient-stone-block", "u": "F", "how": "Vergessener Erbauer-Tempel", "de": "Verwitterter Stein-Block der Erbauer", "t": "Block", "icon": "/img/items/weathered-ancient-stone-block.webp", "ing": "100× Stein-Block der Erbauer, 5× Schwarzmoor Stein"},
+      {"n": 74, "s": 0, "id": "ivy", "u": "Q", "how": "Bäuerin Emily Fray retten", "de": "Efeu", "t": "Überwucherung", "icon": "/img/items/ivy.webp", "ing": "4× Farmerde, 1× Honig", "st": "Bäuerin"},
+      {"n": 75, "s": 0, "id": "climbing-rose", "u": "Q", "how": "Bäuerin Emily Fray retten", "de": "Kletterrose", "t": "Überwucherung", "icon": "/img/items/climbing-rose.webp", "ing": "4× Düsterdickicht-Erde, 1× Flachs", "st": "Bäuerin"},
+      {"n": 76, "s": 0, "id": "mycelium-decoration", "u": "Q", "how": "Bäuerin Emily Fray retten", "de": "Myzel", "t": "Überwucherung", "icon": "/img/items/mycelium-decoration.webp", "ing": "2× Fossiler Knochen, 3× Myzel", "st": "Bäuerin"},
+      {"n": 77, "s": 0, "id": "wisteria", "u": "Q", "how": "Bäuerin Emily Fray retten", "de": "Wisteria", "t": "Überwucherung", "icon": "/img/items/wisteria.webp", "ing": "2× Wogschimmer-Grund-Erde, 3× Passionsblume", "st": "Bäuerin"},
+      {"n": 78, "s": 0, "id": "underwater-overgrowth", "u": "Q", "how": "Bäuerin Emily Fray retten", "de": "Unterwasserüberwucherung", "t": "Überwucherung", "icon": "/img/items/underwater-overgrowth.webp", "ing": "2× Unterwasser-Schlamm, 3× Schilf", "st": "Bäuerin"},
+      {"n": 79, "s": 0, "id": "ornamental-wallpaper", "u": "D", "how": "Exklusiv im „Winter Hearth Pack“ (kostenpflichtiger DLC)", "de": "Ornamental Wallpaper", "t": "Block", "icon": null, "ing": "3× Äste, 3× Holzscheite, 4× Pflanzenfaser", "note": "dt. Name nicht verifiziert"},
+    ];
+
+    // Reihenfolge und Namen der Sets (0 = Blöcke außerhalb der Tagebuch-Sets)
+    const SETS = [
+      [1, 'Hochweiden', 'Stufe 1'], [2, 'Düsterdickicht', 'Stufe 2'], [3, 'Nomaden-Anhöhen', 'Stufe 3'],
+      [4, 'Ödland', 'Stufe 4'], [5, 'Albapracht-Gipfel', 'Stufe 5'], [6, 'Wogschimmer-Grund', 'Stufe 6'],
+      [7, 'Glimmkessel', 'Stufe 7'], [0, 'Ohne Set', 'Überwucherungen & DLC']
+    ];
+    const ULABEL = { R: 'Ressource', F: 'Fundort', Q: 'Quest', G: 'Gegner', D: 'DLC' };
+    const TOOLS = 'https://www.enshrouded.tools';
+    const STORE = 'enshrouded-bausteine-v1';
+    // Höchste vergebene Block-Nummer + 1. Neue Blöcke bekommen immer die nächste freie Nummer,
+    // damit alte Links gültig bleiben. Die Anzeige-Reihenfolge ist davon unabhängig.
+    const NBITS = Math.max(...BLOCKS.map(b => b.n)) + 1;
+    const counts = b => b.u !== 'D'; // DLC zählt nicht zum Fortschritt
+
+    let found = new Set();
+    let viewMode = false;
+
+    // ---------- Kodierung: Bitfeld → base64url ----------
+    function encode(set) {
+      const bytes = new Uint8Array(Math.ceil(NBITS / 8));
+      set.forEach(n => { bytes[n >> 3] |= 1 << (n & 7); });
+      let end = bytes.length;
+      while (end > 0 && bytes[end - 1] === 0) end--;
+      let bin = '';
+      for (let i = 0; i < end; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decode(str) {
+      const set = new Set();
+      if (!str) return set;
+      try {
+        const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/'));
+        for (let i = 0; i < bin.length; i++) {
+          const byte = bin.charCodeAt(i);
+          for (let k = 0; k < 8; k++) if (byte & (1 << k)) set.add(i * 8 + k);
+        }
+      } catch (e) { /* ungültiger Link → leere Liste */ }
+      return set;
+    }
+
+    function hashState() {
+      const m = location.hash.match(/(?:^#|&)v1=([A-Za-z0-9_-]*)/);
+      return m ? m[1] : null;
+    }
+
+    function writeURL() {
+      const code = encode(found);
+      history.replaceState(null, '', location.pathname + location.search + (code ? '#v1=' + code : ''));
+    }
+
+    function save() {
+      try { localStorage.setItem(STORE, encode(found)); } catch (e) { /* privater Modus */ }
+    }
+
+    function loadSaved() {
+      try { return localStorage.getItem(STORE); } catch (e) { return null; }
+    }
+
+    // ---------- Aufbau der Liste ----------
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const ICON_FALLBACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z M12 12l8-4.5 M12 12v9 M12 12 4 7.5"/></svg>';
+
+    function row(b) {
+      const link = b.icon ? `${TOOLS}/de/items/${b.id}` : 'https://enshrouded.wiki.gg/wiki/Building_Materials';
+      const img = b.icon
+        ? `<img src="${TOOLS}${b.icon}" alt="" loading="lazy" onerror="this.parentNode.classList.add('nopic');this.remove()">`
+        : '';
+      const ing = esc(b.ing) + (b.st ? `<small> · ${esc(b.st)}</small>` : '');
+      return `<tr data-n="${b.n}" class="u-${b.u}">
+        <td class="c-chk"><input type="checkbox" aria-label="${esc(b.de)} gefunden"></td>
+        <td class="c-ico"><span class="bico${b.icon ? '' : ' nopic'}">${img}${ICON_FALLBACK}</span></td>
+        <td class="c-name"><a class="bname" href="${link}" target="_blank" rel="noopener">${esc(b.de)}</a>
+          <span class="typ-inline"> · ${esc(b.t)}</span>${b.note ? `<span class="bnote">${esc(b.note)}</span>` : ''}</td>
+        <td class="c-typ">${esc(b.t)}</td>
+        <td class="c-how"><span class="utag">${ULABEL[b.u]}</span>${esc(b.how)}${b.warn ? `<span class="warn">⚠ unklar: ${esc(b.warn)}</span>` : ''}</td>
+        <td class="c-ing">${ing}</td>
+      </tr>`;
+    }
+
+    function build() {
+      let html = '', jump = '';
+      for (const [s, name, sub] of SETS) {
+        const list = BLOCKS.filter(b => b.s === s);
+        const id = s ? 'set' + s : 'ohne-set';
+        jump += `<a href="#${id}">${esc(name)} <b data-jc="${s}"></b></a>`;
+        html += `<section data-s="${s}" id="${id}">
+          <h2>${esc(name)} <span class="gcount" data-gc="${s}"></span></h2>
+          <p class="gsub">${esc(sub)}</p>
+          <div class="table-scroll"><table class="blocks">
+            <thead><tr><th class="c-chk">✓</th><th class="c-ico"></th><th>Block</th><th>Typ</th><th>Freischaltung</th><th>Zutaten</th></tr></thead>
+            <tbody>${list.map(row).join('')}</tbody>
+          </table></div>
+        </section>`;
+      }
+      document.getElementById('list').innerHTML = html;
+      document.getElementById('jump').innerHTML = jump;
+    }
+
+    // ---------- Anzeige aktualisieren ----------
+    const $ = id => document.getElementById(id);
+    const activeU = () => new Set([...document.querySelectorAll('#chips .chip[data-u]')]
+      .filter(c => c.getAttribute('aria-pressed') === 'true').map(c => c.dataset.u));
+
+    function render() {
+      const q = $('q').value.trim().toLowerCase();
+      const us = activeU();
+      const hide = $('hideFound').getAttribute('aria-pressed') === 'true';
+      let any = false;
+
+      document.querySelectorAll('#list tr[data-n]').forEach(tr => {
+        const b = BY_N[tr.dataset.n];
+        const isFound = found.has(b.n);
+        tr.classList.toggle('found', isFound);
+        const cb = tr.querySelector('input');
+        cb.checked = isFound;
+        cb.disabled = viewMode;
+        const hay = (b.de + ' ' + b.id.replace(/-/g, ' ') + ' ' + b.how).toLowerCase();
+        const show = us.has(b.u) && (!q || hay.includes(q)) && !(hide && isFound);
+        tr.hidden = !show;
+        if (show) any = true;
+      });
+
+      document.querySelectorAll('#list section').forEach(sec => {
+        sec.hidden = !sec.querySelector('tr[data-n]:not([hidden])');
+      });
+      $('empty').hidden = any;
+
+      // Fortschritt gesamt und pro Set (ohne DLC)
+      const all = BLOCKS.filter(counts);
+      const done = all.filter(b => found.has(b.n)).length;
+      $('count').textContent = `${done} / ${all.length} gefunden`;
+      $('bar').style.width = (100 * done / all.length) + '%';
+      for (const [s] of SETS) {
+        const g = BLOCKS.filter(b => b.s === s && counts(b));
+        const d = g.filter(b => found.has(b.n)).length;
+        const gc = document.querySelector(`[data-gc="${s}"]`);
+        gc.textContent = `${d} / ${g.length}`;
+        gc.classList.toggle('done', d === g.length);
+        document.querySelector(`[data-jc="${s}"]`).textContent = `${d}/${g.length}`;
+      }
+      if (viewMode) $('sharedCount').textContent = `${done} / ${all.length} gefunden`;
+      document.body.classList.toggle('viewmode', viewMode);
+    }
+
+    // ---------- Laden: Link, gespeicherter Stand oder geteilte Ansicht ----------
+    function init() {
+      const fromURL = hashState();
+      const saved = loadSaved();
+      viewMode = false;
+      if (fromURL === null) {
+        found = decode(saved || '');
+        writeURL();
+      } else {
+        found = decode(fromURL);
+        const urlCode = encode(found);
+        const savedCode = encode(decode(saved || ''));
+        if (saved === null || savedCode === '' || savedCode === urlCode) {
+          save(); // eigener Link oder noch keine eigene Liste → direkt übernehmen
+        } else {
+          viewMode = true; // fremde Liste: nur ansehen, bis der Nutzer entscheidet
+        }
+      }
+      $('shared').classList.toggle('on', viewMode);
+      render();
+    }
+
+    // ---------- Ereignisse ----------
+    const BY_N = Object.fromEntries(BLOCKS.map(b => [b.n, b]));
+    build();
+
+    $('list').addEventListener('change', e => {
+      if (e.target.type !== 'checkbox' || viewMode) return;
+      const n = +e.target.closest('tr').dataset.n;
+      e.target.checked ? found.add(n) : found.delete(n);
+      save();
+      writeURL();
+      render();
+    });
+
+    $('chips').addEventListener('click', e => {
+      const c = e.target.closest('.chip');
+      if (!c) return;
+      c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      render();
+    });
+
+    $('q').addEventListener('input', render);
+
+    $('share').addEventListener('click', async () => {
+      if (!viewMode) writeURL();
+      const url = location.href;
+      const btn = $('share');
+      try {
+        await navigator.clipboard.writeText(url);
+        btn.textContent = '✓ Link kopiert';
+      } catch (e) {
+        window.prompt('Link zum Kopieren:', url);
+      }
+      setTimeout(() => { btn.textContent = '🔗 Link kopieren'; }, 2000);
+    });
+
+    $('reset').addEventListener('click', () => {
+      if (viewMode) return;
+      if (!confirm('Wirklich alle Häkchen entfernen? Das lässt sich nicht rückgängig machen.')) return;
+      found = new Set();
+      save();
+      writeURL();
+      render();
+    });
+
+    $('adopt').addEventListener('click', () => {
+      viewMode = false;
+      save();
+      writeURL();
+      $('shared').classList.remove('on');
+      render();
+    });
+
+    $('backMine').addEventListener('click', () => {
+      viewMode = false;
+      found = decode(loadSaved() || '');
+      writeURL();
+      $('shared').classList.remove('on');
+      render();
+    });
+
+    // Sprunglinks scrollen per JS, damit der Fortschritt im Link (#v1=…) erhalten bleibt
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      e.preventDefault();
+      const target = document.getElementById(a.getAttribute('href').slice(1));
+      if (!target || a.getAttribute('href') === '#top') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      const offset = document.querySelector('.toolbar').offsetHeight + 8;
+      window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
+    });
+
+    // Neuer Link in denselben Tab eingefügt
+    window.addEventListener('hashchange', () => { if (hashState() !== null) init(); });
+
+    init();
+  </script>
+</body>
+
+</html>
