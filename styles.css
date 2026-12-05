@@ -2135,3 +2135,7 @@ body[class*="page-"] .wrap > header {
     display: none;
   }
 }
+
+/* Angelruten-Tabelle: Loot-Spalte breiter, Werte ohne Zeilenumbruch */
+.nb { white-space: nowrap; }
+td.loot-col, th.loot-col { min-width: 270px; }
