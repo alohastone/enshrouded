@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enshrouded – Terrainmaterialien-Checkliste</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&amp;display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div class="wrap" id="top">
+
+    <a class="btn backhome" href="checklisten.html">← Zu den Checklisten</a>
+    <header>
+      <h1><span class="gem-icon"></span>Terrainmaterialien-Checkliste</h1>
+      <p class="sub">Alle 61 Erden, Gesteine, Sande, Wegblöcke &amp; Co. aus der Tagebuch-Sammlung nach Biom-Set — mit
+        Fundorten und Rezepten · Stand Update 1.0</p>
+    </header>
+
+    <div class="note howto">
+      <ul class="rules">
+        <li><b>Abhaken:</b> Kästchen anklicken, sobald du das Material im Inventar hattest. Der Fortschritt steht direkt
+          in der Adresszeile und wird zusätzlich in diesem Browser gespeichert. „Alle auswählen“ im Tabellenkopf hakt das
+          ganze Set auf einmal ab.</li>
+        <li><b>Teilen:</b> „Link kopieren“ erzeugt einen Link mit deinem Stand — z. B. fürs Handy als zweiten
+          Bildschirm oder für deine Koop-Gruppe. Ein geteilter Link überschreibt deine eigene Liste nicht.</li>
+        <li><b>Sets:</b> Die Gruppen entsprechen den Terrainmaterial-Sets im Tagebuch. Für einen Eintrag reicht es, das
+          Material <b>einmal aufzunehmen</b> — egal ob ausgegraben, abgebaut oder hergestellt. Ein komplettes Set gibt
+          Erfahrungspunkte.</li>
+        <li><b>Sammeln</b> = in der Welt ausgraben bzw. abbauen. <b>Herstellen</b> = im Tagebuch unter „Erstelle oder
+          erhalte das Terrainmaterial“; viele davon findest du auch natürlich, und das Aufheben schaltet das Rezept frei.
+          Klick auf den Namen öffnet die Detailseite auf enshrouded.tools.</li>
+      </ul>
+    </div>
+
+    <div class="shared-banner" id="shared" role="status">
+      <p><b>Geteilte Liste — Ansicht</b> (<span id="sharedCount"></span>). Deine eigene Liste bleibt unverändert, bis
+        du dich entscheidest.</p>
+      <button class="sbtn" id="adopt" type="button">Als meine übernehmen</button>
+      <button class="sbtn ghost" id="backMine" type="button">Zurück zu meiner Liste</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="progress">
+        <div class="bar"><i id="bar"></i></div>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="controls">
+        <input type="search" id="q" placeholder="Material suchen …" aria-label="Material suchen">
+        <button class="sbtn" id="share" type="button">🔗 Link kopieren</button>
+        <button class="sbtn ghost" id="reset" type="button">Alle zurücksetzen</button>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="chips" id="chips">
+        <button class="chip" type="button" data-u="S" aria-pressed="true">⛏ Sammeln</button>
+        <button class="chip" type="button" data-u="H" aria-pressed="true">🔨 Herstellen</button>
+        <button class="chip toggle" type="button" id="hideFound" aria-pressed="false">Gefundene ausblenden</button>
+      </div>
+      <nav class="jump" id="jump" aria-label="Sprung zu Set"></nav>
+    </div>
+
+    <div id="list"></div>
+    <p class="empty" id="empty" hidden>Keine Materialien passen zu Suche und Filtern.</p>
+
+    <div class="totop-wrap"><a class="btn" href="#top">↑ Nach oben</a></div>
+    <footer>Fan-Projekt ohne Verbindung zu Keen Games · Quellen: enshrouded.tools (Sammlung „Terrainmaterialien“,
+      deutsche Namen, Rezepte, Freischalt-Bedingungen aus den Spieldaten, Icons) · Stand Update 1.0 · Angaben ohne
+      Gewähr.<br>Print: Strg+P → „Als PDF speichern“ druckt die aktuelle Ansicht mit deinen Häkchen.</footer>
+
+  </div>
+
+  <script src="checkliste.js"></script>
+  <script>
+    // n: feste Nummer (nie neu vergeben, sonst brechen alte Links) · s: Set · u: S = Sammeln, H = Herstellen
+    // st/ing: Station und Rezept (→ Ausbeute), falls herstellbar
+    const MATERIALS = [
+      {"n": 0, "s": 1, "id": "springlands-dirt", "u": "S", "de": "Hochweiden-Erde", "how": "In den Hochweiden ausgraben"},
+      {"n": 1, "s": 1, "id": "springlands-rubble", "u": "S", "de": "Hochweiden-Schutt", "how": "In den Hochweiden abbauen oder an den Schleifsteinen mahlen", "st": "Schleifsteine", "ing": "1× Schutt, 4× Hochweiden-Erde, 5× Stein → 10"},
+      {"n": 2, "s": 1, "id": "rubble", "u": "S", "de": "Schutt", "how": "Mit der Spitzhacke an zerstörten Gebäuden abbauen"},
+      {"n": 3, "s": 1, "id": "stone", "u": "S", "de": "Stein", "how": "Kleine Steine überall aufsammeln, Felsen mit der Spitzhacke abbauen"},
+      {"n": 4, "s": 1, "id": "underwater-mud", "u": "S", "de": "Unterwasser-Schlamm", "how": "Unter Wasser im Wogschimmer-Grund ausgraben"},
+      {"n": 5, "s": 1, "id": "luminous-growth", "u": "S", "de": "Leuchtbewuchs", "how": "In Höhlen abbauen"},
+      {"n": 6, "s": 1, "id": "gold-coins", "u": "S", "de": "Goldmünzen", "how": "Im Wogschimmer-Grund aufsammeln"},
+      {"n": 7, "s": 1, "id": "fertile-springlands-dirt", "u": "H", "de": "Fruchtbare Hochweiden-Erde", "how": "In den Hochweiden ausgraben – schaltet das Rezept frei", "st": "Werkbank", "ing": "1× Farmerde, 9× Hochweiden-Erde → 10"},
+      {"n": 8, "s": 1, "id": "farm-soil", "u": "H", "de": "Farmerde", "how": "Bei der Bäuerin (Emily Fray retten) oder auf Bauernhöfen ausgraben", "st": "Bäuerin", "ing": "7× Hochweiden-Erde, 3× Knochenmehl → 10"},
+      {"n": 9, "s": 1, "id": "flower-soil", "u": "H", "de": "Blumenerde", "how": "Bei der Bäuerin oder an blumenbewachsenen Bodenstellen ausgraben", "st": "Bäuerin", "ing": "10× Farmerde, 1× Honig → 10"},
+      {"n": 10, "s": 1, "id": "dirt-road-block", "u": "H", "de": "Erdweg Block", "how": "Werkbank – frei, sobald du Hochweiden-Erde aufnimmst", "st": "Werkbank", "ing": "10× Hochweiden-Erde → 10"},
+      {"n": 11, "s": 1, "id": "smooth-stone-road-block", "u": "H", "de": "Glatter Steinweg Block", "how": "Werkbank – frei mit Stein; auch aus vorhandenen Wegen ausgraben", "st": "Werkbank", "ing": "5× Stein, 5× Hochweiden-Erde → 10"},
+      {"n": 12, "s": 1, "id": "rocky-stone-road-block", "u": "H", "de": "Rauer Steinweg Block", "how": "Werkbank – frei, sobald du Stein aufnimmst", "st": "Werkbank", "ing": "10× Stein → 10"},
+      {"n": 13, "s": 1, "id": "field-stones", "u": "H", "de": "Feldsteine", "how": "Werkbank – frei mit Stein oder Hochweiden-Erde", "st": "Werkbank", "ing": "6× Stein, 4× Hochweiden-Erde → 10"},
+      {"n": 14, "s": 2, "id": "revelwood-dirt", "u": "S", "de": "Düsterdickicht-Erde", "how": "Im Düsterdickicht ausgraben"},
+      {"n": 15, "s": 2, "id": "moss", "u": "S", "de": "Moos", "how": "Erstmals im Düsterdickicht, auch auf den Albapracht-Gipfeln"},
+      {"n": 16, "s": 2, "id": "revelwood-rubble", "u": "S", "de": "Düsterdickicht-Schutt", "how": "Im Düsterdickicht abbauen oder an den Schleifsteinen mahlen", "st": "Schleifsteine", "ing": "1× Schutt, 4× Düsterdickicht-Erde, 5× Düsterdickicht-Stein → 10"},
+      {"n": 17, "s": 2, "id": "revelwood-stone", "u": "S", "de": "Düsterdickicht-Stein", "how": "Felsen im Düsterdickicht abbauen"},
+      {"n": 18, "s": 2, "id": "blackmire-dirt", "u": "S", "de": "Schwarzmoor Erde", "how": "Im Schwarzmoor ausgraben"},
+      {"n": 19, "s": 2, "id": "blackmire-rubble", "u": "S", "de": "Schwarzmoor Schutt", "how": "Im Schwarzmoor abbauen oder an den Schleifsteinen mahlen", "st": "Schleifsteine", "ing": "1× Schutt, 4× Schwarzmoor Erde, 5× Schwarzmoor Stein → 10"},
+      {"n": 20, "s": 2, "id": "blackmire-stone", "u": "S", "de": "Schwarzmoor Stein", "how": "Felsen im Schwarzmoor abbauen"},
+      {"n": 21, "s": 2, "id": "blackmire-bark", "u": "S", "de": "Schwarzmoor Rinde", "how": "Mit der Spitzhacke aus Schwarzmoor-Bäumen graben"},
+      {"n": 22, "s": 2, "id": "blackmire-heartwood", "u": "S", "de": "Schwarzmoor Kernholz", "how": "Im Schwarzmoor abbauen"},
+      {"n": 23, "s": 2, "id": "foliage", "u": "S", "de": "Laubwerk", "how": "Im Schwarzmoor abbauen"},
+      {"n": 24, "s": 2, "id": "mushroom-flesh", "u": "S", "de": "Pilzfleisch", "how": "Im Schwarzmoor abbauen"},
+      {"n": 25, "s": 2, "id": "vukah-nesting-material", "u": "S", "de": "Vukah Nistmaterial", "how": "Mit der Spitzhacke aus Vukah-Behausungen im Schwarzmoor graben"},
+      {"n": 26, "s": 2, "id": "fertile-revelwood-dirt", "u": "H", "de": "Fruchtbare Düsterdickicht-Erde", "how": "Im Düsterdickicht ausgraben – schaltet das Rezept frei", "st": "Werkbank", "ing": "1× Farmerde, 9× Düsterdickicht-Erde → 10"},
+      {"n": 27, "s": 2, "id": "fertile-blackmire-dirt", "u": "H", "de": "Fruchtbare Schwarzmoor Erde", "how": "Im Schwarzmoor unter üppigen Grasflecken ausgraben (z. B. am Eingang der Warte) – schaltet das Rezept frei", "st": "Werkbank", "ing": "1× Farmerde, 9× Schwarzmoor Erde → 10"},
+      {"n": 28, "s": 3, "id": "nomad-highlands-dirt", "u": "S", "de": "Nomaden-Anhöhen-Erde", "how": "In den Nomaden-Anhöhen ausgraben"},
+      {"n": 29, "s": 3, "id": "nomad-highlands-rubble", "u": "S", "de": "Nomaden-Anhöhen-Schutt", "how": "In den Nomaden-Anhöhen abbauen oder an den Schleifsteinen mahlen", "st": "Schleifsteine", "ing": "1× Schutt, 4× Nomaden-Anhöhen-Erde, 5× Kalkstein → 10"},
+      {"n": 30, "s": 3, "id": "limestone", "u": "S", "de": "Kalkstein", "how": "An Klippen und Felsen der Nomaden-Anhöhen abbauen"},
+      {"n": 31, "s": 3, "id": "fertile-nomad-highlands-dirt", "u": "H", "de": "Fruchtbare Nomaden-Anhöhen-Erde", "how": "In den Nomaden-Anhöhen ausgraben – schaltet das Rezept frei", "st": "Werkbank", "ing": "1× Farmerde, 9× Nomaden-Anhöhen-Erde → 10"},
+      {"n": 32, "s": 3, "id": "limestone-road-block", "u": "H", "de": "Kalksteinweg Block", "how": "Werkbank – frei mit Kalkstein; auch aus vorhandenen Kalksteinwegen ausgraben", "st": "Werkbank", "ing": "10× Kalkstein → 10"},
+      {"n": 33, "s": 4, "id": "sand", "u": "S", "de": "Sand", "how": "Im Ödland aus dem Boden abbauen"},
+      {"n": 34, "s": 4, "id": "fine-sand", "u": "S", "de": "Feiner Sand", "how": "Im Ödland aus dem Boden abbauen"},
+      {"n": 35, "s": 4, "id": "kindlewastes-rubble", "u": "S", "de": "Ödland-Schutt", "how": "Im Ödland abbauen oder an den Schleifsteinen mahlen", "st": "Schleifsteine", "ing": "1× Schutt, 5× Sandstein, 4× beliebiger Sand → 10"},
+      {"n": 36, "s": 4, "id": "sandstone", "u": "S", "de": "Sandstein", "how": "An Klippen und Felsen im Ödland abbauen"},
+      {"n": 37, "s": 4, "id": "fertile-kindlewastes-sand", "u": "H", "de": "Fruchtbarer Ödland-Sand", "how": "Im Ödland ausgraben – schaltet das Rezept frei", "st": "Werkbank", "ing": "1× Gedüngte Farmerde, 9× beliebiger Sand → 10"},
+      {"n": 38, "s": 4, "id": "fertilised-farm-soil", "u": "H", "de": "Gedüngte Farmerde", "how": "Bei der Bäuerin – frei, sobald du Sand aufnimmst", "st": "Bäuerin", "ing": "10× Farmerde, 10× beliebiger Sand, 3× Nitrat, 2× Fossiler Knochenstaub → 10"},
+      {"n": 39, "s": 5, "id": "albaneve-summits-dirt", "u": "S", "de": "Albapracht-Gipfel-Erde", "how": "Auf den Albapracht-Gipfeln ausgraben"},
+      {"n": 40, "s": 5, "id": "granite", "u": "S", "de": "Granit", "how": "An den Berghängen der Albapracht-Gipfel abbauen"},
+      {"n": 41, "s": 5, "id": "ice", "u": "S", "de": "Eis", "how": "Auf den Albapracht-Gipfeln abbauen"},
+      {"n": 42, "s": 5, "id": "snow", "u": "S", "de": "Schnee", "how": "Auf den Albapracht-Gipfeln abbauen"},
+      {"n": 43, "s": 5, "id": "shroud-infused-farm-soil", "u": "H", "de": "Miasma-Farmerde", "how": "Bei der Bäuerin – frei mit Alchemist Balthazar + Chitin-Pulver", "st": "Bäuerin", "ing": "10× Miasma-Sand, 5× Farmerde, 5× Chitin-Pulver → 10"},
+      {"n": 44, "s": 5, "id": "granite-rubble-road-block", "u": "H", "de": "Rauer Granitweg Block", "how": "Aus rauen Granitwegen auf den Albapracht-Gipfeln abbauen – schaltet das Rezept frei", "st": "Werkbank", "ing": "10× Granit → 10"},
+      {"n": 45, "s": 6, "id": "veilwater-basin-dirt", "u": "S", "de": "Wogschimmer-Grund-Erde", "how": "Im Wogschimmer-Grund ausgraben"},
+      {"n": 46, "s": 6, "id": "veilwater-basin-rubble", "u": "S", "de": "Wogschimmer-Grund-Schutt", "how": "Im Wogschimmer-Grund abbauen oder an den Schleifsteinen mahlen", "st": "Schleifsteine", "ing": "1× Schutt, 5× Muschelkalk, 1× Wogschimmer-Grund-Erde → 10"},
+      {"n": 47, "s": 6, "id": "shell-limestone", "u": "S", "de": "Muschelkalk", "how": "Im Wogschimmer-Grund abbauen"},
+      {"n": 48, "s": 6, "id": "veilwater-basin-sand", "u": "S", "de": "Wogschimmer-Grund-Sand", "how": "Im Wogschimmer-Grund ausgraben"},
+      {"n": 49, "s": 6, "id": "underwater-luminous-growth", "u": "S", "de": "Unterwasser-Leuchtgewächs", "how": "Unter Wasser im Wogschimmer-Grund abbauen"},
+      {"n": 50, "s": 6, "id": "fertile-veilwater-basin-dirt", "u": "H", "de": "Fruchtbare Wogschimmer-Grund-Erde", "how": "Im Wogschimmer-Grund ausgraben – schaltet das Rezept frei", "st": "Werkbank", "ing": "1× Muschelkalk, 1× Wogschimmer-Grund-Sand, 8× Wogschimmer-Grund-Erde → 10"},
+      {"n": 51, "s": 6, "id": "shell-limestone-road-block", "u": "H", "de": "Muschelkalkweg Block", "how": "Werkbank – frei mit Muschelkalk; auch aus vorhandenen Muschelkalkwegen ausgraben", "st": "Werkbank", "ing": "7× Muschelkalk, 3× Wogschimmer-Grund-Schutt → 10"},
+      {"n": 52, "s": 7, "id": "cinders-cradle-dirt", "u": "S", "de": "Glimmkessel-Erde", "how": "Im Glimmkessel ausgraben"},
+      {"n": 53, "s": 7, "id": "fertile-cinders-cradle-dirt", "u": "S", "de": "Fruchtbare Glimmkessel-Erde", "how": "Im Glimmkessel ausgraben – schaltet das Rezept frei", "st": "Werkbank", "ing": "1× Glimmstein, 1× Basalt, 8× Glimmkessel-Erde → 10"},
+      {"n": 54, "s": 7, "id": "fertile-altered-dirt", "u": "S", "de": "Fruchtbare Veränderte Erde", "how": "Im Glimmkessel ausgraben – schaltet das Rezept frei", "st": "Werkbank", "ing": "1× Glimmstein, 1× Basalt, 8× Glimmkessel-Erde → 10"},
+      {"n": 55, "s": 7, "id": "cinders-cradle-rubble", "u": "S", "de": "Glimmkessel-Schutt", "how": "An den Schleifsteinen mahlen (Alchemist Balthazar retten)", "st": "Schleifsteine", "ing": "1× Schutt, 5× Glimmstein, 1× Glimmkessel-Erde → 10"},
+      {"n": 56, "s": 7, "id": "cinder-rock", "u": "S", "de": "Glimmstein", "how": "Im Glimmkessel abbauen"},
+      {"n": 57, "s": 7, "id": "basalt", "u": "S", "de": "Basalt", "how": "Im Glimmkessel abbauen"},
+      {"n": 58, "s": 7, "id": "cinders-cradle-sand", "u": "S", "de": "Glimmkessel-Sand", "how": "Im Glimmkessel ausgraben"},
+      {"n": 59, "s": 7, "id": "basalt-farm-soil", "u": "S", "de": "Basalt Farmerde", "how": "Bei der Bäuerin (frei mit Basalt) oder Belohnung der Quest „Ernte aus dem Glimmkessel“", "st": "Bäuerin", "ing": "5× Gedüngte Farmerde, 10× Basaltstaub → 10"},
+      {"n": 60, "s": 7, "id": "ancient-road-block", "u": "H", "de": "Wegblock der Erbauer", "how": "Werkbank – frei, sobald du Glimmstein aufnimmst", "st": "Werkbank", "ing": "7× Glimmstein, 3× Glimmkessel-Schutt → 10"}
+    ];
+
+    const SETS = [
+      [1, 'Hochweiden', 'Stufe 1'], [2, 'Düsterdickicht', 'Stufe 2 · inkl. Schwarzmoor'], [3, 'Nomaden-Anhöhen', 'Stufe 3'],
+      [4, 'Ödland', 'Stufe 4'], [5, 'Albapracht-Gipfel', 'Stufe 5'], [6, 'Wogschimmer-Grund', 'Stufe 6'],
+      [7, 'Glimmkessel', 'Stufe 7']
+    ];
+    const ULABEL = { S: 'Sammeln', H: 'Herstellen' };
+    const esc = Checkliste.esc;
+
+    Checkliste({
+      items: MATERIALS,
+      groups: SETS,
+      store: 'enshrouded-terrain-v1',
+      search: m => m.de + ' ' + m.id.replace(/-/g, ' ') + ' ' + m.how + ' ' + (m.st || '') + ' ' + (m.ing || ''),
+      head: '<th class="c-ico"></th><th>Material</th><th>Fundort / Freischaltung</th><th>Rezept</th>',
+      cells: m => `${Checkliste.icon(`/img/items/${m.id}.webp`)}
+          <td class="c-name"><a class="bname" href="${Checkliste.TOOLS}/de/items/${m.id}" target="_blank" rel="noopener">${esc(m.de)}</a></td>
+          <td class="c-how"><span class="utag">${ULABEL[m.u]}</span>${esc(m.how)}</td>
+          <td class="c-ing">${m.ing ? `${esc(m.ing)}<small> · ${esc(m.st)}</small>` : '—'}</td>`,
+    });
+  </script>
+</body>
+
+</html>

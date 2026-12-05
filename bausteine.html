@@ -14,7 +14,7 @@
 <body>
   <div class="wrap" id="top">
 
-    <a class="btn backhome" href="index.html">← Zur Übersicht</a>
+    <a class="btn backhome" href="checklisten.html">← Zu den Checklisten</a>
     <header>
       <h1><span class="gem-icon"></span>Baublöcke-Checkliste</h1>
       <p class="sub">Alle Bau-, Dach- und Überwucherungsblöcke nach Biom-Set — mit Fundorten, Freischaltung und Zutaten
@@ -24,7 +24,8 @@
     <div class="note howto">
       <ul class="rules">
         <li><b>Abhaken:</b> Kästchen anklicken, sobald du den Block freigeschaltet hast. Der Fortschritt steht direkt in
-          der Adresszeile und wird zusätzlich in diesem Browser gespeichert.</li>
+          der Adresszeile und wird zusätzlich in diesem Browser gespeichert. „Alle auswählen“ im Tabellenkopf hakt das
+          ganze Set auf einmal ab — praktisch, wenn dir nur noch ein Block fehlt.</li>
         <li><b>Teilen:</b> „Link kopieren“ erzeugt einen Link mit deinem Stand — z. B. fürs Handy als zweiten
           Bildschirm oder für deine Koop-Gruppe. Ein geteilter Link überschreibt deine eigene Liste nicht.</li>
         <li><b>Sets:</b> Die Gruppen entsprechen den Baublock-Sets im Tagebuch (74 Blöcke). Ein komplettes Set gibt
@@ -78,6 +79,7 @@
 
   </div>
 
+  <script src="checkliste.js"></script>
   <script>
     const BLOCKS = [
       {"n": 0, "s": 1, "id": "rough-wood-block", "u": "R", "how": "Holzscheite aufnehmen (mit Werkbank) – praktisch ab Spielstart", "de": "Grober Holzblock", "t": "Block", "icon": "/img/items/rough-wood-block.webp", "ing": "2× Holzscheite"},
@@ -169,241 +171,27 @@
       [7, 'Glimmkessel', 'Stufe 7'], [0, 'Ohne Set', 'Überwucherungen & DLC']
     ];
     const ULABEL = { R: 'Ressource', F: 'Fundort', Q: 'Quest', G: 'Gegner', D: 'DLC' };
-    const TOOLS = 'https://www.enshrouded.tools';
-    const STORE = 'enshrouded-bausteine-v1';
-    // Höchste vergebene Block-Nummer + 1. Neue Blöcke bekommen immer die nächste freie Nummer,
-    // damit alte Links gültig bleiben. Die Anzeige-Reihenfolge ist davon unabhängig.
-    const NBITS = Math.max(...BLOCKS.map(b => b.n)) + 1;
-    const counts = b => b.u !== 'D'; // DLC zählt nicht zum Fortschritt
+    const esc = Checkliste.esc;
 
-    let found = new Set();
-    let viewMode = false;
-
-    // ---------- Kodierung: Bitfeld → base64url ----------
-    function encode(set) {
-      const bytes = new Uint8Array(Math.ceil(NBITS / 8));
-      set.forEach(n => { bytes[n >> 3] |= 1 << (n & 7); });
-      let end = bytes.length;
-      while (end > 0 && bytes[end - 1] === 0) end--;
-      let bin = '';
-      for (let i = 0; i < end; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    }
-
-    function decode(str) {
-      const set = new Set();
-      if (!str) return set;
-      try {
-        const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/'));
-        for (let i = 0; i < bin.length; i++) {
-          const byte = bin.charCodeAt(i);
-          for (let k = 0; k < 8; k++) if (byte & (1 << k)) set.add(i * 8 + k);
-        }
-      } catch (e) { /* ungültiger Link → leere Liste */ }
-      return set;
-    }
-
-    function hashState() {
-      const m = location.hash.match(/(?:^#|&)v1=([A-Za-z0-9_-]*)/);
-      return m ? m[1] : null;
-    }
-
-    function writeURL() {
-      const code = encode(found);
-      history.replaceState(null, '', location.pathname + location.search + (code ? '#v1=' + code : ''));
-    }
-
-    function save() {
-      try { localStorage.setItem(STORE, encode(found)); } catch (e) { /* privater Modus */ }
-    }
-
-    function loadSaved() {
-      try { return localStorage.getItem(STORE); } catch (e) { return null; }
-    }
-
-    // ---------- Aufbau der Liste ----------
-    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const ICON_FALLBACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z M12 12l8-4.5 M12 12v9 M12 12 4 7.5"/></svg>';
-
-    function row(b) {
-      const link = b.icon ? `${TOOLS}/de/items/${b.id}` : 'https://enshrouded.wiki.gg/wiki/Building_Materials';
-      const img = b.icon
-        ? `<img src="${TOOLS}${b.icon}" alt="" loading="lazy" onerror="this.parentNode.classList.add('nopic');this.remove()">`
-        : '';
-      const ing = esc(b.ing) + (b.st ? `<small> · ${esc(b.st)}</small>` : '');
-      return `<tr data-n="${b.n}" class="u-${b.u}">
-        <td class="c-chk"><input type="checkbox" aria-label="${esc(b.de)} gefunden"></td>
-        <td class="c-ico"><span class="bico${b.icon ? '' : ' nopic'}">${img}${ICON_FALLBACK}</span></td>
-        <td class="c-name"><a class="bname" href="${link}" target="_blank" rel="noopener">${esc(b.de)}</a>
-          <span class="typ-inline"> · ${esc(b.t)}</span>${b.note ? `<span class="bnote">${esc(b.note)}</span>` : ''}</td>
-        <td class="c-typ">${esc(b.t)}</td>
-        <td class="c-how"><span class="utag">${ULABEL[b.u]}</span>${esc(b.how)}${b.warn ? `<span class="warn">⚠ unklar: ${esc(b.warn)}</span>` : ''}</td>
-        <td class="c-ing">${ing}</td>
-      </tr>`;
-    }
-
-    function build() {
-      let html = '', jump = '';
-      for (const [s, name, sub] of SETS) {
-        const list = BLOCKS.filter(b => b.s === s);
-        const id = s ? 'set' + s : 'ohne-set';
-        jump += `<a href="#${id}">${esc(name)} <b data-jc="${s}"></b></a>`;
-        html += `<section data-s="${s}" id="${id}">
-          <h2>${esc(name)} <span class="gcount" data-gc="${s}"></span></h2>
-          <p class="gsub">${esc(sub)}</p>
-          <div class="table-scroll"><table class="blocks">
-            <thead><tr><th class="c-chk">✓</th><th class="c-ico"></th><th>Block</th><th>Typ</th><th>Freischaltung</th><th>Zutaten</th></tr></thead>
-            <tbody>${list.map(row).join('')}</tbody>
-          </table></div>
-        </section>`;
-      }
-      document.getElementById('list').innerHTML = html;
-      document.getElementById('jump').innerHTML = jump;
-    }
-
-    // ---------- Anzeige aktualisieren ----------
-    const $ = id => document.getElementById(id);
-    const activeU = () => new Set([...document.querySelectorAll('#chips .chip[data-u]')]
-      .filter(c => c.getAttribute('aria-pressed') === 'true').map(c => c.dataset.u));
-
-    function render() {
-      const q = $('q').value.trim().toLowerCase();
-      const us = activeU();
-      const hide = $('hideFound').getAttribute('aria-pressed') === 'true';
-      let any = false;
-
-      document.querySelectorAll('#list tr[data-n]').forEach(tr => {
-        const b = BY_N[tr.dataset.n];
-        const isFound = found.has(b.n);
-        tr.classList.toggle('found', isFound);
-        const cb = tr.querySelector('input');
-        cb.checked = isFound;
-        cb.disabled = viewMode;
-        const hay = (b.de + ' ' + b.id.replace(/-/g, ' ') + ' ' + b.how).toLowerCase();
-        const show = us.has(b.u) && (!q || hay.includes(q)) && !(hide && isFound);
-        tr.hidden = !show;
-        if (show) any = true;
-      });
-
-      document.querySelectorAll('#list section').forEach(sec => {
-        sec.hidden = !sec.querySelector('tr[data-n]:not([hidden])');
-      });
-      $('empty').hidden = any;
-
-      // Fortschritt gesamt und pro Set (ohne DLC)
-      const all = BLOCKS.filter(counts);
-      const done = all.filter(b => found.has(b.n)).length;
-      $('count').textContent = `${done} / ${all.length} gefunden`;
-      $('bar').style.width = (100 * done / all.length) + '%';
-      for (const [s] of SETS) {
-        const g = BLOCKS.filter(b => b.s === s && counts(b));
-        const d = g.filter(b => found.has(b.n)).length;
-        const gc = document.querySelector(`[data-gc="${s}"]`);
-        gc.textContent = `${d} / ${g.length}`;
-        gc.classList.toggle('done', d === g.length);
-        document.querySelector(`[data-jc="${s}"]`).textContent = `${d}/${g.length}`;
-      }
-      if (viewMode) $('sharedCount').textContent = `${done} / ${all.length} gefunden`;
-      document.body.classList.toggle('viewmode', viewMode);
-    }
-
-    // ---------- Laden: Link, gespeicherter Stand oder geteilte Ansicht ----------
-    function init() {
-      const fromURL = hashState();
-      const saved = loadSaved();
-      viewMode = false;
-      if (fromURL === null) {
-        found = decode(saved || '');
-        writeURL();
-      } else {
-        found = decode(fromURL);
-        const urlCode = encode(found);
-        const savedCode = encode(decode(saved || ''));
-        if (saved === null || savedCode === '' || savedCode === urlCode) {
-          save(); // eigener Link oder noch keine eigene Liste → direkt übernehmen
-        } else {
-          viewMode = true; // fremde Liste: nur ansehen, bis der Nutzer entscheidet
-        }
-      }
-      $('shared').classList.toggle('on', viewMode);
-      render();
-    }
-
-    // ---------- Ereignisse ----------
-    const BY_N = Object.fromEntries(BLOCKS.map(b => [b.n, b]));
-    build();
-
-    $('list').addEventListener('change', e => {
-      if (e.target.type !== 'checkbox' || viewMode) return;
-      const n = +e.target.closest('tr').dataset.n;
-      e.target.checked ? found.add(n) : found.delete(n);
-      save();
-      writeURL();
-      render();
+    Checkliste({
+      items: BLOCKS,
+      groups: SETS,
+      store: 'enshrouded-bausteine-v1',
+      groupId: s => s ? 'set' + s : 'ohne-set',
+      counts: b => b.u !== 'D', // DLC zählt nicht zum Fortschritt
+      search: b => b.de + ' ' + b.id.replace(/-/g, ' ') + ' ' + b.how,
+      head: '<th class="c-ico"></th><th>Block</th><th>Typ</th><th>Freischaltung</th><th>Zutaten</th>',
+      cells: b => {
+        const link = b.icon ? `${Checkliste.TOOLS}/de/items/${b.id}` : 'https://enshrouded.wiki.gg/wiki/Building_Materials';
+        const ing = esc(b.ing) + (b.st ? `<small> · ${esc(b.st)}</small>` : '');
+        return `${Checkliste.icon(b.icon)}
+          <td class="c-name"><a class="bname" href="${link}" target="_blank" rel="noopener">${esc(b.de)}</a>
+            <span class="typ-inline"> · ${esc(b.t)}</span>${b.note ? `<span class="bnote">${esc(b.note)}</span>` : ''}</td>
+          <td class="c-typ">${esc(b.t)}</td>
+          <td class="c-how"><span class="utag">${ULABEL[b.u]}</span>${esc(b.how)}${b.warn ? `<span class="warn">⚠ unklar: ${esc(b.warn)}</span>` : ''}</td>
+          <td class="c-ing">${ing}</td>`;
+      },
     });
-
-    $('chips').addEventListener('click', e => {
-      const c = e.target.closest('.chip');
-      if (!c) return;
-      c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
-      render();
-    });
-
-    $('q').addEventListener('input', render);
-
-    $('share').addEventListener('click', async () => {
-      if (!viewMode) writeURL();
-      const url = location.href;
-      const btn = $('share');
-      try {
-        await navigator.clipboard.writeText(url);
-        btn.textContent = '✓ Link kopiert';
-      } catch (e) {
-        window.prompt('Link zum Kopieren:', url);
-      }
-      setTimeout(() => { btn.textContent = '🔗 Link kopieren'; }, 2000);
-    });
-
-    $('reset').addEventListener('click', () => {
-      if (viewMode) return;
-      if (!confirm('Wirklich alle Häkchen entfernen? Das lässt sich nicht rückgängig machen.')) return;
-      found = new Set();
-      save();
-      writeURL();
-      render();
-    });
-
-    $('adopt').addEventListener('click', () => {
-      viewMode = false;
-      save();
-      writeURL();
-      $('shared').classList.remove('on');
-      render();
-    });
-
-    $('backMine').addEventListener('click', () => {
-      viewMode = false;
-      found = decode(loadSaved() || '');
-      writeURL();
-      $('shared').classList.remove('on');
-      render();
-    });
-
-    // Sprunglinks scrollen per JS, damit der Fortschritt im Link (#v1=…) erhalten bleibt
-    document.addEventListener('click', e => {
-      const a = e.target.closest('a[href^="#"]');
-      if (!a) return;
-      e.preventDefault();
-      const target = document.getElementById(a.getAttribute('href').slice(1));
-      if (!target || a.getAttribute('href') === '#top') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-      const offset = document.querySelector('.toolbar').offsetHeight + 8;
-      window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
-    });
-
-    // Neuer Link in denselben Tab eingefügt
-    window.addEventListener('hashchange', () => { if (hashState() !== null) init(); });
-
-    init();
   </script>
 </body>
 

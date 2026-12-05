@@ -12,7 +12,7 @@
    6.  Angeln (angeln.html)
    7.  Juwelen (juwelen.html)
    8.  Meta-Builds (builds.html)
-   9.  Baublöcke-Checkliste (bausteine.html)
+   9.  Checklisten (checklisten.html, bausteine.html, terrain.html)
    10. Responsive
    11. Druck / PDF-Export
    ========================================================================== */
@@ -715,9 +715,30 @@ body:has(.totop-wrap) {
   box-shadow: 0 0 14px rgb(232 161 60 / 0.3);
 }
 
+.tile.checklisten .tile-emblem,
 .tile.bausteine .tile-emblem {
   background: linear-gradient(135deg, rgb(110 207 94 / 0.22), transparent);
   box-shadow: 0 0 14px rgb(110 207 94 / 0.28);
+}
+
+.tile.terrain .tile-emblem {
+  background: linear-gradient(135deg, rgb(176 132 82 / 0.28), transparent);
+  box-shadow: 0 0 14px rgb(176 132 82 / 0.32);
+}
+
+/* Noch nicht verfügbare Checkliste */
+.tile.soon {
+  opacity: 0.55;
+  border-style: dashed;
+}
+
+.tile.soon:hover {
+  border-color: var(--line);
+  transform: none;
+}
+
+.tile.soon .open {
+  color: var(--muted);
 }
 
 .tile h2 {
@@ -1136,7 +1157,7 @@ a.gname:hover {
 
 
 /* ==========================================================================
-   9. Baublöcke-Checkliste (bausteine.html)
+   9. Checklisten (checklisten.html, bausteine.html, terrain.html)
    ========================================================================== */
 
 /* ---------- Werkzeugleiste: Fortschritt und Suche bleiben beim Scrollen oben ---------- */
@@ -1364,6 +1385,18 @@ table.blocks td {
   cursor: not-allowed;
 }
 
+/* „Alle auswählen“ im Tabellenkopf — Text nur in der Handy-Ansicht */
+.chk-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.chk-all span {
+  display: none;
+}
+
 .c-ico {
   width: 52px;
 }
@@ -1460,6 +1493,11 @@ a.bname:hover {
   border-color: var(--danger);
 }
 
+.u-H .utag {
+  color: var(--gem2);
+  border-color: var(--gem2);
+}
+
 .u-D .utag {
   color: var(--rar-rare);
   border-color: var(--rar-rare);
@@ -1531,8 +1569,38 @@ tr.found .bico {
     background: none;
   }
 
+  /* Vom Tabellenkopf bleibt nur „Alle auswählen“ */
   table.blocks thead {
+    display: block;
+    margin-bottom: 7px;
+  }
+
+  table.blocks thead tr {
+    display: block;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: none;
+  }
+
+  table.blocks thead th {
     display: none;
+  }
+
+  table.blocks thead th.c-chk {
+    display: block;
+    width: auto;
+    padding: 0 0 0 10px;
+    text-align: left;
+    background: none;
+    border: none;
+    font-weight: normal;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .chk-all span {
+    display: inline;
   }
 
   table.blocks tr {
@@ -1821,11 +1889,12 @@ tr.found .bico {
     content: "";
   }
 
-  /* Baublöcke: nur die Liste mit den aktuellen Häkchen drucken */
+  /* Checklisten: nur die Liste mit den aktuellen Häkchen drucken */
   .toolbar,
   .filters,
   .shared-banner,
-  .howto {
+  .howto,
+  .chk-all {
     display: none !important;
   }
 
