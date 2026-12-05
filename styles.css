@@ -502,14 +502,24 @@ ol.workflow li::before {
   margin-bottom: 14px;
 }
 
+/* „Nach oben“: schwebt unten rechts und scrollt mit */
 .totop-wrap {
-  text-align: center;
-  margin-top: 28px;
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 20;
 }
 
 .totop-wrap .btn {
-  padding: 9px 22px;
+  padding: 9px 18px;
   font-size: 14.5px;
+  background: linear-gradient(180deg, rgb(201 162 39 / 0.16), rgb(201 162 39 / 0.05)), var(--panel);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.45);
+}
+
+/* Platz am Seitenende, damit der Button die Fußzeile nicht verdeckt */
+body:has(.totop-wrap) {
+  padding-bottom: 80px;
 }
 
 /* ---------- Link-Kasten am Seitenende ---------- */
@@ -639,10 +649,12 @@ ol.workflow li::before {
 .hero .disclaimer {
   position: absolute;
   right: 0;
-  bottom: 10px;
+  bottom: 16px;
   left: 0;
   z-index: 1;
+  padding: 0 28px;
   font-size: 11px;
+  line-height: 1.5;
   color: #6f6656;
 }
 
@@ -1095,6 +1107,26 @@ a.gname:hover {
   margin-bottom: 2px;
 }
 
+/* Tier-Tabelle: Rolle breiter, Bewertung schmaler (Sterne, dann Umbruch) */
+.page-builds .tierlist .col-rating {
+  width: 130px;
+}
+
+.page-builds abbr {
+  text-decoration: none;
+  cursor: help;
+}
+
+@media (max-width: 760px) {
+  .page-builds .tierlist .col-role {
+    min-width: 150px;
+  }
+
+  .page-builds .tierlist .col-rating {
+    width: 100px;
+  }
+}
+
 /* Keine Zeichen-Umbrüche mitten im Wort, lieber Silbentrennung */
 .page-builds th,
 .page-builds td {
@@ -1107,7 +1139,7 @@ a.gname:hover {
    9. Baublöcke-Checkliste (bausteine.html)
    ========================================================================== */
 
-/* ---------- Werkzeugleiste (bleibt beim Scrollen oben) ---------- */
+/* ---------- Werkzeugleiste: Fortschritt und Suche bleiben beim Scrollen oben ---------- */
 
 .toolbar {
   position: sticky;
@@ -1204,6 +1236,11 @@ a.gname:hover {
 }
 
 /* Filter-Chips */
+/* Filter-Chips und Sprungmarken scrollen normal mit */
+.filters {
+  margin-bottom: 6px;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -1469,7 +1506,7 @@ tr.found .bico {
 
 @media (max-width: 640px) {
   .toolbar {
-    position: static;
+    padding: 8px 0 6px;
   }
 
   .chip.toggle {
@@ -1768,6 +1805,10 @@ tr.found .bico {
     display: none;
   }
 
+  body:has(.totop-wrap) {
+    padding-bottom: 6mm;
+  }
+
   .hero {
     min-height: 180px;
   }
@@ -1782,6 +1823,7 @@ tr.found .bico {
 
   /* Baublöcke: nur die Liste mit den aktuellen Häkchen drucken */
   .toolbar,
+  .filters,
   .shared-banner,
   .howto {
     display: none !important;
