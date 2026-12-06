@@ -148,12 +148,20 @@
     const rows = D.filter(function (d) {
       return (!st.type || d.type === st.type) && (!q || (d.name + ' ' + d.ingr).toLowerCase().indexOf(q) >= 0);
     }).sort(function (a, b) { return score(b) - score(a) || a.name.localeCompare(b.name); });
-    $('rows').innerHTML = rows.map(function (d) {
-      const eqok = d.eq.every(function (e) { return st.equip.indexOf(e) >= 0; });
-      return '<tr class="' + (ok(d) ? '' : 'e-off') + '"><td><input type="checkbox" data-id="' + d.id + '"' + (st.off.indexOf(d.id) < 0 ? ' checked' : '') +
-        ' aria-label="Kann ich kochen: ' + esc(d.name) + '"></td><td><b>' + esc(d.name) + '</b></td><td>' + esc(d.type) + '</td><td>' + buffHtml(d) +
-        '</td><td>' + esc(d.ingr) + '</td><td>' + esc(eqHtml(d)) + (eqok ? '' : ' <span class="gde">(nicht freigeschaltet)</span>') + '</td></tr>';
+    const types = Array.from(new Set(D.map(function (d) { return d.type; })));
+    const html = types.map(function (t) {
+      const list = rows.filter(function (d) { return d.type === t; });
+      if (!list.length) return '';
+      return '<h3 class="e-th">' + t + ' <small>(' + list.length + ')</small></h3><div class="table-scroll"><table class="dishes">' +
+        '<thead><tr><th>Kann ich</th><th>Gericht</th><th>Buffs</th><th>Zutaten</th><th>Ausrüstung</th></tr></thead><tbody>' +
+        list.map(function (d) {
+          const eqok = d.eq.every(function (e) { return st.equip.indexOf(e) >= 0; });
+          return '<tr class="' + (ok(d) ? '' : 'e-off') + '"><td class="e-c"><input type="checkbox" data-id="' + d.id + '"' + (st.off.indexOf(d.id) < 0 ? ' checked' : '') +
+            ' aria-label="Kann ich kochen: ' + esc(d.name) + '"></td><td class="e-n"><b>' + esc(d.name) + '</b></td><td data-l="Buffs">' + buffHtml(d) +
+            '</td><td data-l="Zutaten">' + esc(d.ingr) + '</td><td data-l="Ausrüstung">' + esc(eqHtml(d)) + (eqok ? '' : ' <span class="gde">(nicht freigeschaltet)</span>') + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
     }).join('');
+    $('rows').innerHTML = html || '<p class="e-empty">Keine Treffer.</p>';
   }
 
   function renderControls() {

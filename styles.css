@@ -2168,4 +2168,20 @@ td.loot-col, th.loot-col { min-width: 270px; }
 .e-b.hit { color: var(--text); border-color: var(--rar-uncommon); background: rgb(110 207 94 / 0.12); }
 .e-total, .e-empty { margin-top: 12px; }
 .e-off { opacity: .45; }
-.e-search { width: 100%; max-width: 360px; padding: 6px 10px; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.e-search { box-sizing: border-box; width: 100%; max-width: 360px; margin: 14px 0 18px; padding: 12px 14px; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+
+.e-th { margin: 22px 0 8px; font-variant: small-caps; letter-spacing: 1px; color: var(--ember); font-size: 18px; }
+.e-th small { color: var(--muted); font-size: 13px; }
+table.dishes { min-width: 0; }
+table.dishes .e-c { width: 56px; text-align: center; }
+@media (max-width: 640px) {
+  #rows .table-scroll { margin: 0; overflow: visible; border: none; }
+  table.dishes, table.dishes tbody { display: block; background: none; min-width: 0; }
+  table.dishes thead { display: none; }
+  table.dishes tr { display: grid; grid-template-columns: 34px 1fr; gap: 2px 8px; margin-bottom: 10px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  table.dishes td { display: block; padding: 0; border: none; grid-column: 2; min-width: 0; overflow-wrap: anywhere; }
+  table.dishes td.e-c { grid-column: 1; grid-row: 1; text-align: left; width: auto; }
+  table.dishes td.e-n { grid-row: 1; }
+  table.dishes td[data-l]::before { content: attr(data-l) ": "; display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+  table.dishes td[data-l="Buffs"]::before { display: none; }
+}
