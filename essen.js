@@ -9,13 +9,14 @@
     frost: ['Frostresistenz', ''], ice: ['Eisresistenz', '%'], oxy: ['Max. Sauerstoff', ''],
     wild: ['Schaden gg. Wildtiere', '%'], fell: ['Schaden gg. Verderbte (Fell)', '%']
   };
+  const WKEYS = ['mel', 'rng', 'dag', 'mag', 'hp', 'mana', 'hpr', 'mpr', 'spr'];
   const EQUIP = { K: 'Küche', S: 'Kochstation', O: 'Ofen', G: 'Meeresfrüchtegrill', A: 'Almanach der Pflanzen' };
   const PRESETS = {
     melee: ['Nahkampf', { mel: 5, hp: 2, spr: 2, hpr: 1 }],
     ranged: ['Fernkampf (Bogen/Armbrust)', { rng: 5, hp: 2, spr: 2 }],
     dagger: ['Dolch', { dag: 5, hp: 2, spr: 2 }],
     magic: ['Magie (Stäbe)', { mag: 5, mana: 3, mpr: 2, hp: 1 }],
-    tank: ['Tank / Leben', { hp: 5, hpr: 4, frost: 1 }]
+    tank: ['Tank / Leben', { hp: 5, hpr: 4 }]
   };
   // [Name, Typ, Ausrüstung, Zutaten, Buffs]
   const D = [
@@ -122,17 +123,22 @@
     }).filter(function (x) { return x.l[0].s > 0; }).sort(function (a, b) { return b.l[0].s - a.l[0].s; }).slice(0, st.slots);
     if (!slots.length) { $('result').innerHTML = '<p class="e-empty">Keine passenden Gerichte — wähle oben Werte mit Wichtigkeit &gt; 0 oder schalte mehr Ausrüstung frei.</p>'; return; }
     const tot = {};
-    let html = '<div class="e-cards">';
+    const li = function (k, v) {
+      return '<li' + (st.w[k] ? ' class="hit"' : '') + '>' + STATS[k][0] + '<span class="pct">+' + v + (STATS[k][1] === '%' ? ' %' : '') + '</span></li>';
+    };
+    const order = function (o) { return Object.keys(o).sort(function (x, y) { return (st.w[y] || 0) - (st.w[x] || 0); }); };
+    let html = '<div class="cards">';
     slots.forEach(function (x) {
       const d = x.l[0].d;
       for (const k in d.buffs) tot[k] = (tot[k] || 0) + d.buffs[k];
       const alt = x.l.slice(1, 3).filter(function (a) { return a.s > 0; }).map(function (a) { return esc(a.d.name); }).join(', ');
-      html += '<div class="e-card"><div class="e-type">' + esc(x.t) + '</div><h3>' + esc(d.name) + '</h3><div>' + buffHtml(d) +
-        '</div><div class="e-meta"><b>Zutaten:</b> ' + esc(d.ingr) + '<br><b>Ausrüstung:</b> ' + esc(eqHtml(d)) +
-        (alt ? '<br><b>Alternativen:</b> ' + alt : '') + '</div></div>';
+      html += '<div class="card e-card"><h4>' + esc(d.name) + ' <span class="kind">' + esc(x.t) + '</span></h4><ul>' +
+        order(d.buffs).map(function (k) { return li(k, d.buffs[k]); }).join('') + '</ul><div class="rec">' +
+        '<div><b>Zutaten:</b> ' + esc(d.ingr) + '</div><div><b>Ausrüstung:</b> ' + esc(eqHtml(d)) + '</div>' +
+        (alt ? '<div><b>Alternativen:</b> ' + alt + '</div>' : '') + '</div></div>';
     });
-    html += '</div><p class="e-total"><b>Gesamt:</b> ' + Object.keys(tot).sort(function (a, b) { return (st.w[b] || 0) - (st.w[a] || 0); })
-      .map(function (k) { return '<span class="e-b' + (st.w[k] ? ' hit' : '') + '">' + esc(fmt(k, tot[k])) + '</span>'; }).join(' ') + '</p>';
+    html += '<div class="card e-card e-sum"><h4>Gesamt <span class="kind">' + slots.length + ' Gerichte</span></h4><ul>' +
+      order(tot).map(function (k) { return li(k, tot[k]); }).join('') + '</ul></div></div>';
     if (slots.length < st.slots) html += '<p class="e-empty">Nur ' + slots.length + ' passende Essenstypen verfügbar.</p>';
     $('result').innerHTML = html;
   }
@@ -157,8 +163,9 @@
     $('slots').innerHTML = [3, 4].map(function (n) {
       return '<button type="button" class="chip" data-s="' + n + '" aria-pressed="' + (st.slots === n) + '">' + n + ' Plätze</button>';
     }).join('');
-    $('weights').innerHTML = Object.keys(STATS).map(function (k) {
-      return '<label class="e-w"><span>' + STATS[k][0] + '</span><input type="range" min="0" max="5" step="1" data-w="' + k + '" value="' + (st.w[k] || 0) + '"><b>' + (st.w[k] || 0) + '</b></label>';
+    $('weights').innerHTML = WKEYS.map(function (k) {
+      const v = st.w[k] || 0;
+      return '<label class="e-w"><span class="e-wl">' + STATS[k][0] + '</span><input type="range" min="0" max="5" step="1" data-w="' + k + '" value="' + v + '" style="--v:' + v * 20 + '%"><b class="e-wv">' + v + '</b></label>';
     }).join('');
     $('equip').innerHTML = Object.keys(EQUIP).map(function (k) {
       return '<label class="e-eq"><input type="checkbox" data-e="' + k + '"' + (st.equip.indexOf(k) >= 0 ? ' checked' : '') + '> ' + EQUIP[k] + '</label>';
@@ -187,7 +194,7 @@
     const t = e.target;
     if (t.dataset.w) {
       st.w[t.dataset.w] = +t.value; st.preset = 'custom';
-      t.nextElementSibling.textContent = t.value;
+      t.nextElementSibling.textContent = t.value; t.style.setProperty('--v', t.value * 20 + '%');
       document.querySelectorAll('#presets .chip').forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.p === 'custom'); });
       update(false);
     } else if (t.id === 'q') { st.q = t.value; update(false); }
