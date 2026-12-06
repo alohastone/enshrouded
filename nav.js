@@ -6,6 +6,7 @@
     { href: 'juwelen.html', label: 'Juwelen' },
     { href: 'angeln.html', label: 'Angeln' },
     { href: 'builds.html', label: 'Builds' },
+    { href: 'essen.html', label: 'Buff-Food' },
     { href: 'checklisten.html', label: 'Checklisten', children: [
       { href: 'checklisten.html', label: 'Alle Checklisten' },
       { href: 'bausteine.html', label: 'Baublöcke' },

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enshrouded – Buff-Food-Rechner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-essen">
+<div class="wrap">
+
+<header>
+  <h1><span class="gem-icon"></span>Buff-Food-Rechner</h1>
+  <div class="sub">Wähle deine Waffe — die Seite sucht die beste Kombination aus Essensbuffs · 68 Gerichte (Kochstation &amp; Küche), Stand Update 1.0 · Daten: <a href="https://allthings.how/enshrouded-1-0-every-kitchen-recipe-and-food-buff/" target="_blank" rel="noopener">Küche</a>, <a href="https://allthings.how/enshrouded-1-0-every-cooking-station-recipe-and-food-buff/" target="_blank" rel="noopener">Kochstation</a></div>
+</header>
+
+<h2>1 · Was spielst du?</h2>
+<div class="chips" id="presets"></div>
+<div class="chips" id="slots"></div>
+
+<details class="e-set">
+  <summary>Wichtigkeit der Werte anpassen</summary>
+  <div class="e-weights" id="weights"></div>
+</details>
+<details class="e-set">
+  <summary>⚙ Einstellungen: Was kann ich kochen?</summary>
+  <p class="gde">Freigeschaltete Kochgeräte — Gerichte, die ein fehlendes Gerät brauchen, werden ignoriert. Einzelne Gerichte hakst du unten in der Tabelle ab.</p>
+  <div class="chips" id="equip"></div>
+  <p><button type="button" class="chip" id="all-on">Alle Gerichte freischalten</button> <button type="button" class="chip" id="all-off">Alle sperren</button></p>
+</details>
+
+<h2>2 · Beste Kombination</h2>
+<p class="gde">Pro Essenstyp wirkt nur ein Gericht gleichzeitig — daher je Typ das beste. Standard sind 3 Plätze, mit dem Skill „Dessert Stomach“ 4.</p>
+<div id="result"></div>
+
+<h2>3 · Alle Gerichte</h2>
+<div class="chips" id="types"></div>
+<p><input type="search" id="q" placeholder="Suche (Name oder Zutat) …" class="e-search"></p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>Kann ich</th><th>Gericht</th><th>Typ</th><th>Buffs</th><th>Zutaten</th><th>Ausrüstung</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+<p class="gde">Hervorgehoben sind Buffs, die dir laut Einstellung wichtig sind; die Tabelle ist danach sortiert. Namen und Zutaten stehen in der englischen Spielsprache. Buff-Dauern fehlen in den Quellen; einzelne Werte weichen je nach Quelle ab.</p>
+
+<footer>Fan-Projekt ohne Verbindung zu Keen Games · Einstellungen werden im Browser gespeichert.</footer>
+</div>
+<script src="nav.js"></script>
+<script src="essen.js"></script>
+</body>
+</html>
